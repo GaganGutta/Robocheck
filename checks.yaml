@@ -38,3 +38,64 @@ cache:
   keyframes_only: false    # decode keyframes only (faster when videos use a short GOP)
   workers: 0               # decode processes; 0 means os.cpu_count()
   threads_per_worker: 2    # decoder threads inside each process
+
+# Each check computes a continuous score per episode (higher = more suspicious) and flags the
+# episode when score > threshold. Thresholds below are starting values; `robocheck run` tunes
+# them on the tuning split and reports results on the held-out split.
+checks:
+  blank:                   # 1. black or blank frames. score: worst-camera fraction of blank frames
+    dark_mean_max: 0.08    # mean gray level (0..1) below which a low-variance frame is black
+    dark_std_max: 0.04
+    uniform_std_max: 0.012 # any frame with less spread than this is blank
+    threshold: 0.0
+
+  frozen:                  # 2. frozen frames while the robot moves. score: longest stretch, s
+    diff_max: 0.002        # mean |frame difference| (0..1) below which two frames are identical
+    moving_speed_rel: 0.5  # robot counts as moving above this fraction of typical joint speed
+    threshold: 0.3
+
+  blur:                    # 3. Laplacian variance vs per-camera baseline. score: blurry fraction
+    z_max: 3.0             # robust z below -z_max marks a frame blurry
+    per_task: false        # baseline per camera (true: per camera and task)
+    min_baseline_frames: 200
+    threshold: 0.1
+
+  motion_mismatch:         # 4. actions vs image motion. score: fraction of mismatched intervals
+    high: 1.0              # 1.0 = typical motion level on clean tuning data
+    low: 0.1               # 0.0 = noise floor
+    action_kind: position  # position: actions are joint targets; velocity: actions are speeds
+    threshold: 0.1
+
+  timing:                  # 5. gaps, frame count mismatch, fps drift, sync. score: seconds
+    gap_factor: 1.5        # a step longer than gap_factor / fps is a gap
+    max_lag_s: 2.0         # search range for camera vs robot lag
+    sync_tolerance_s: 0.25 # lag up to this is normal
+    sync_min_corr: 0.2     # ignore lag estimates with weaker correlation than this
+    threshold: 0.05
+
+  camera_drift:            # 6. distance from the camera's median embedding. score: max robust z
+    per_task: true         # baseline per camera and task (falls back to per camera)
+    min_group: 5
+    input_height: 160      # thumbnails are resized to this height before ResNet-18
+    threshold: 4.0
+
+  idle:                    # 7. too short, no motion, no visible progress. score: 1 - worst ratio
+    static_cameras: []     # empty: every camera whose name does not contain wrist or hand
+    min_group: 5           # tasks with fewer tuning episodes use dataset-wide typical values
+    threshold: 0.6
+
+  sensor:                  # 8. state and effort anomalies. score: seconds with a flagged sample
+    use_effort: true
+    pair_actions: true     # pair state channels with the action channel of the same name
+    spike_k: 12.0          # spike when |x - running median| > spike_k * typical step size
+    spike_half_window: 2
+    flat_min_s: 0.5        # shortest flatline worth flagging
+    flat_factor: 2.0       # unpaired channels: flag repeats > flat_factor * typical longest
+    repeat_quantile: 99
+    action_move_rel: 0.05  # paired channels: command must move this much (x channel IQR)
+    follower_lag_s: 0.2    # ignore the end of a flat run, where the command leads the state
+    clip_min_frames: 5
+    clip_margin_rel: 0.05  # command must exceed the plateau by this much (x channel IQR)
+    skip_clip_channels: [gripper]
+    skip_flat_channels: [gripper]
+    threshold: 0.0
