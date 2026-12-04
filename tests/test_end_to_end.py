@@ -1,0 +1,108 @@
+"""Full `robocheck run` on a tiny synthetic LeRobot v3 dataset, then sampling for labels."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pandas as pd
+import pytest
+import yaml
+
+from robocheck.cli import main
+from tests.fixtures import make_v3
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(scope="module")
+def workspace(tmp_path_factory) -> Path:
+    root = tmp_path_factory.mktemp("ws")
+    n = 16
+    tasks = ["stack"] * (n // 2) + ["wipe"] * (n // 2)
+    make_v3(
+        root / "data" / "raw" / "test" / "tiny",
+        lengths=[60 + 3 * i for i in range(n)],
+        fps=20,
+        cams=("cam_high", "cam_left_wrist"),
+        tasks=tasks,
+    )
+    (root / "data" / "raw" / "revisions.json").write_text(json.dumps({"test/tiny": "abc"}))
+    cfg = yaml.safe_load((REPO / "checks.yaml").read_text())
+    cfg["datasets"] = {"tiny": {"description": "tiny synthetic set", "repos": ["test/tiny"]}}
+    cfg["cache"].update(width=64, thumb_width=32, workers=1)
+    cfg["checks"]["camera_drift"]["embedder"] = "pixels"
+    cfg["checks"]["camera_drift"]["min_group"] = 2
+    cfg["checks"]["idle"]["min_group"] = 2
+    cfg["faults"]["episodes_per_config"] = 3
+    cfg["eval"]["bootstrap_resamples"] = 200
+    cfg["labeling"].update(n_episodes=10, n_overlap=4)
+    (root / "checks.yaml").write_text(yaml.safe_dump(cfg))
+    return root
+
+
+def test_run_writes_a_complete_report(workspace):
+    cfg = str(workspace / "checks.yaml")
+    main(["run", "--dataset", "tiny", "--config", cfg, "--workers", "2"])
+    report = workspace / "reports" / "tiny"
+    for name in (
+        "results.json",
+        "summary.md",
+        "episodes.csv",
+        "results_long.csv.gz",
+        "injections.jsonl",
+        "fitted_state.json",
+        "figures/pr_curves.png",
+    ):
+        assert (report / name).exists(), name
+    res = json.loads((report / "results.json").read_text())
+    assert res["n_episodes"] == 16 and res["n_tune"] == 8
+    assert set(res["synthetic"]) == {
+        "blank",
+        "frozen",
+        "blur",
+        "motion_mismatch",
+        "timing",
+        "camera_drift",
+        "idle",
+        "sensor",
+    }
+    rec = res["synthetic"]["idle"]["pooled"]["severe"]["recall"]
+    assert 0.0 <= rec["low"] <= rec["value"] <= rec["high"] <= 1.0
+    assert res["labeled"]["status"] == "no sample drawn yet"
+    assert 3 <= len(res["strips"]) <= 5
+    injections = [json.loads(x) for x in (report / "injections.jsonl").read_text().splitlines()]
+    assert len(injections) == 14 * 3 * 3
+    # the timing check sees the frame count of every video
+    eps = pd.read_csv(report / "episodes.csv")
+    assert len(eps) == 16 and "timing_score" in eps
+
+
+def test_sample_leaves_label_files_empty(workspace):
+    cfg = str(workspace / "checks.yaml")
+    main(["sample", "--dataset", "tiny", "--config", cfg])
+    label_dir = workspace / "labels" / "tiny"
+    sample = pd.read_csv(label_dir / "sample.csv")
+    assert len(sample) == 10 and sample["overlap"].sum() == 4
+    assert (sample["pi"] > 0).all() and (sample["pi"] <= 1).all()
+    assert set(sample["split"]) == {"tune", "heldout"}
+    for name in ("labeler_a.csv", "labeler_b.csv"):
+        labels = pd.read_csv(label_dir / name)
+        assert labels.empty  # never invented
+
+
+def test_labeling_app_renders(workspace):
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+
+    app = REPO / "src" / "robocheck" / "labeling" / "app.py"
+    import sys
+
+    argv = sys.argv
+    sys.argv = ["app", "--config", str(workspace / "checks.yaml"), "--dataset", "tiny"]
+    try:
+        at = AppTest.from_file(str(app), default_timeout=60).run()
+    finally:
+        sys.argv = argv
+    assert not at.exception, at.exception
+    assert at.markdown[0].value.startswith("### ")

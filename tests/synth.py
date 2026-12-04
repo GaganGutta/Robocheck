@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from robocheck.checks.base import FitContext
+from robocheck.checks.drift import pixel_embedder  # noqa: F401 - re-exported for tests
 from robocheck.checks.signals import RobotNorm
 from robocheck.data.episode import CameraFrames, Episode
 
@@ -87,11 +88,3 @@ def fit(check, episodes: list[Episode]):
         check.fit_observe(ep)
     check.fit_end()
     return check
-
-
-def pixel_embedder(images: np.ndarray) -> np.ndarray:
-    """Cheap deterministic stand-in for the CNN in tests: 8x8 average-pooled pixels."""
-    k, h, w, _ = images.shape
-    g = images.mean(axis=-1)[:, : h - h % 8, : w - w % 8]
-    g = g.reshape(k, 8, (h - h % 8) // 8, 8, (w - w % 8) // 8).mean(axis=(2, 4))
-    return g.reshape(k, -1) - 128.0

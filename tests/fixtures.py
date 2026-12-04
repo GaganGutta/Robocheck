@@ -91,8 +91,16 @@ def _robot_rows(lengths: list[int], fps: int, effort: bool) -> pa.Table:
     return pa.table({k: pa.array(v, type=types.get(k)) for k, v in rows.items()})
 
 
-def make_v3(root: Path, lengths: list[int], fps: int = 20, cams=("cam_a", "cam_b")) -> Path:
+def make_v3(
+    root: Path,
+    lengths: list[int],
+    fps: int = 20,
+    cams=("cam_a", "cam_b"),
+    tasks: list[str] | None = None,
+) -> Path:
     cams = list(cams)
+    tasks = tasks or ["fold the towel"] * len(lengths)
+    names = sorted(set(tasks))
     info = {
         "codebase_version": "v3.0",
         "robot_type": "test",
@@ -104,7 +112,8 @@ def make_v3(root: Path, lengths: list[int], fps: int = 20, cams=("cam_a", "cam_b
     (root / "meta").mkdir(parents=True, exist_ok=True)
     (root / "meta" / "info.json").write_text(json.dumps(info))
     pq.write_table(
-        pa.table({"task_index": [0], "task": ["fold the towel"]}), root / "meta" / "tasks.parquet"
+        pa.table({"task_index": list(range(len(names))), "task": names}),
+        root / "meta" / "tasks.parquet",
     )
     data = root / "data" / "chunk-000" / "file-000.parquet"
     data.parent.mkdir(parents=True, exist_ok=True)
@@ -120,7 +129,7 @@ def make_v3(root: Path, lengths: list[int], fps: int = 20, cams=("cam_a", "cam_b
 
     ep: dict[str, list] = {
         "episode_index": list(range(len(lengths))),
-        "tasks": [["fold the towel"]] * len(lengths),
+        "tasks": [[t] for t in tasks],
         "length": lengths,
         "data/chunk_index": [0] * len(lengths),
         "data/file_index": [0] * len(lengths),
