@@ -87,7 +87,7 @@ checks:
   sensor:                  # 8. state and effort anomalies. score: seconds with a flagged sample
     use_effort: true
     pair_actions: true     # pair state channels with the action channel of the same name
-    spike_k: 12.0          # spike when |x - running median| > spike_k * typical step size
+    spike_k: 8.0           # spike when |x - running median| > spike_k * typical step size
     spike_half_window: 2
     flat_min_s: 0.5        # shortest flatline worth flagging
     flat_factor: 2.0       # unpaired channels: flag repeats > flat_factor * typical longest
@@ -99,3 +99,65 @@ checks:
     skip_clip_channels: [gripper]
     skip_flat_channels: [gripper]
     threshold: 0.0
+
+# Synthetic faults (step 3). Each fault is injected at three strengths into held-out episodes.
+# Durations are seconds of native video; sizes are fractions of the image or the episode.
+faults:
+  seed: 20261204
+  episodes_per_config: 60   # held-out episodes sampled (stratified by task) per fault x strength
+  black:                    # -> blank
+    mild: {duration_s: 0.06}
+    medium: {duration_s: 0.5}
+    severe: {duration_s: 3.0}
+  frozen:                   # -> frozen
+    mild: {duration_s: 0.3}
+    medium: {duration_s: 1.0}
+    severe: {duration_s: 3.0}
+  blur:                     # -> blur; sigma in native pixels, applied to half the episode
+    mild: {sigma_native_px: 1.5, fraction: 0.5}
+    medium: {sigma_native_px: 3.0, fraction: 0.5}
+    severe: {sigma_native_px: 6.0, fraction: 0.5}
+  actions_zeroed:           # -> motion_mismatch
+    mild: {fraction: 0.1}
+    medium: {fraction: 0.4}
+    severe: {fraction: 1.0}
+  actions_shuffled:         # -> motion_mismatch
+    mild: {fraction: 0.1}
+    medium: {fraction: 0.4}
+    severe: {fraction: 1.0}
+  timestamp_gap:            # -> timing
+    mild: {dropped_frames: 1}
+    medium: {dropped_frames: 5}
+    severe: {dropped_frames: 25}
+  camera_desync:            # -> timing
+    mild: {offset_s: 0.3}
+    medium: {offset_s: 0.8}
+    severe: {offset_s: 1.5}
+  camera_shift:             # -> camera_drift; translate as a fraction of image width
+    mild: {translate: 0.03, rotate_deg: 1.0}
+    medium: {translate: 0.08, rotate_deg: 3.0}
+    severe: {translate: 0.15, rotate_deg: 8.0, zoom: 1.1}
+  camera_swap:              # -> camera_drift
+    mild: {pair: wrist_wrist}
+    medium: {pair: static_static}
+    severe: {pair: static_wrist}
+  truncation:               # -> idle
+    mild: {keep_fraction: 0.8}
+    medium: {keep_fraction: 0.5}
+    severe: {keep_fraction: 0.2}
+  sensor_nan:               # -> sensor
+    mild: {samples: 1}
+    medium: {samples: 5}
+    severe: {samples: 25}
+  sensor_spike:             # -> sensor; amplitude as a multiple of the channel IQR
+    mild: {count: 1, amplitude_iqr: 1.0}
+    medium: {count: 3, amplitude_iqr: 3.0}
+    severe: {count: 10, amplitude_iqr: 10.0}
+  sensor_flatline:          # -> sensor
+    mild: {duration_s: 0.5}
+    medium: {duration_s: 1.5}
+    severe: {duration_s: 4.0}
+  sensor_clip:              # -> sensor; the top or bottom range_fraction of the range is cut off
+    mild: {range_fraction: 0.03}
+    medium: {range_fraction: 0.1}
+    severe: {range_fraction: 0.25}

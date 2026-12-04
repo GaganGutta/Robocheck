@@ -87,7 +87,7 @@ class SensorCheck(Check):
 
     def run(self, ep: Episode) -> CheckResult:
         fps = ep.fps
-        spike_k = float(self.cfg.get("spike_k", 12.0))
+        spike_k = float(self.cfg.get("spike_k", 8.0))
         half = int(self.cfg.get("spike_half_window", 2))
         flat_min = int(round(float(self.cfg.get("flat_min_s", 0.5)) * fps))
         flat_factor = float(self.cfg.get("flat_factor", 2.0))
