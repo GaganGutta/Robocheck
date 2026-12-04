@@ -205,6 +205,7 @@ def episode_meta(ref: EpisodeRef, meta: DatasetMeta, dataset: str) -> dict[str, 
         "action_names": list(meta.action_names),
         "state_names": list(meta.state_names),
         "video_segments": {c: [v.from_ts, v.to_ts] for c, v in ref.videos.items()},
+        "frame_shapes": {c: list(hw) for c, hw in meta.frame_shapes.items()},
     }
 
 
