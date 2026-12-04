@@ -39,6 +39,8 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+# int(round(x)) is kept on purpose: x is often a NumPy scalar
+ignore = ["RUF046"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

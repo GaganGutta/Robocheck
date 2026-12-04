@@ -156,7 +156,7 @@ def _episodes_v3(
                 vpath, float(r[f"{key}/from_timestamp"]), float(r[f"{key}/to_timestamp"])
             )
         tasks = r.get("tasks")
-        task = str(list(tasks)[0]) if tasks is not None and len(tasks) else ""
+        task = str(next(iter(tasks))) if tasks is not None and len(tasks) else ""
         episodes.append(
             EpisodeRef(
                 repo_id=repo_id,
@@ -197,9 +197,7 @@ def _episodes_v2(
             for cam in cameras
         }
         tasks = e.get("tasks") or [""]
-        episodes.append(
-            EpisodeRef(repo_id, idx, length, str(tasks[0]), fps, data_path, videos)
-        )
+        episodes.append(EpisodeRef(repo_id, idx, length, str(tasks[0]), fps, data_path, videos))
     return episodes
 
 

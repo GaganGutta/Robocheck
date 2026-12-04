@@ -153,8 +153,10 @@ def decode_job(job: DecodeJob, params: CacheParams) -> DecodeStats:
                     continue
                 a = accs[i]
                 idx = int(round((t - segs[i].from_ts) * job.fps))
-                cache_it = (idx // stride > a.last_bucket) if params.keyframes_only else (
-                    idx % stride == 0
+                cache_it = (
+                    (idx // stride > a.last_bucket)
+                    if params.keyframes_only
+                    else (idx % stride == 0)
                 )
                 if cache_it:
                     a.last_bucket = idx // stride
@@ -162,7 +164,9 @@ def decode_job(job: DecodeJob, params: CacheParams) -> DecodeStats:
                     a.gray.append(np.ascontiguousarray(img[:, : hw[1]]))
                     a.frame_idx.append(idx)
                 thumb = None
-                while len(a.thumbs) < len(a.thumb_targets) and idx >= a.thumb_targets[len(a.thumbs)]:
+                while (
+                    len(a.thumbs) < len(a.thumb_targets) and idx >= a.thumb_targets[len(a.thumbs)]
+                ):
                     if thumb is None:
                         rgb = frame.reformat(width=thw[1], height=thw[0], format="rgb24")
                         thumb = np.ascontiguousarray(rgb.to_ndarray()[:, : thw[1]])

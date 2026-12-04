@@ -78,7 +78,8 @@ class Episode:
             action_names=self.action_names,
             state_names=self.state_names,
             frames={k: v.copy() for k, v in self.frames.items()},
-            meta=copy.deepcopy(self.meta),
+            # derived features are dropped so a modified copy recomputes them
+            meta=copy.deepcopy({k: v for k, v in self.meta.items() if k != "_features"}),
         )
 
 
