@@ -12,6 +12,7 @@ checks never touch the raw parquet files again.
 from __future__ import annotations
 
 import json
+import multiprocessing
 import time
 from collections.abc import Callable, Iterable
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -206,6 +207,8 @@ def episode_meta(ref: EpisodeRef, meta: DatasetMeta, dataset: str) -> dict[str, 
         "state_names": list(meta.state_names),
         "video_segments": {c: [v.from_ts, v.to_ts] for c, v in ref.videos.items()},
         "frame_shapes": {c: list(hw) for c, hw in meta.frame_shapes.items()},
+        # relative to the dataset snapshot root, for previews in the labeling tool and report
+        "video_files": {c: v.path.relative_to(meta.root).as_posix() for c, v in ref.videos.items()},
     }
 
 
@@ -270,7 +273,9 @@ def run_jobs(
             if progress:
                 progress(i + 1, len(jobs), s)
         return stats
-    with ProcessPoolExecutor(max_workers=workers) as pool:
+    with ProcessPoolExecutor(
+        max_workers=workers, mp_context=multiprocessing.get_context("spawn")
+    ) as pool:
         futures = [pool.submit(decode_job, job, params) for job in jobs]
         for i, fut in enumerate(as_completed(futures)):
             s = fut.result()

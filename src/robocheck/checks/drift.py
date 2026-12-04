@@ -50,6 +50,16 @@ class ResNetEmbedder:
         return out
 
 
+def pixel_embedder(images: np.ndarray) -> np.ndarray:
+    """Cheap baseline embedding: 8x8 average-pooled gray pixels. Used in tests and when
+    `camera_drift.embedder: pixels`."""
+    k, h, w = images.shape[:3]
+    g = images.astype(np.float64).mean(axis=-1) if images.ndim == 4 else images.astype(np.float64)
+    g = g[:, : h - h % 8, : w - w % 8]
+    g = g.reshape(k, 8, (h - h % 8) // 8, 8, (w - w % 8) // 8).mean(axis=(2, 4))
+    return g.reshape(k, -1) - 128.0
+
+
 def episode_embedding(embed: Embedder, thumbs: np.ndarray) -> np.ndarray:
     z = embed(thumbs).astype(np.float64)
     z /= np.linalg.norm(z, axis=1, keepdims=True) + 1e-12
@@ -72,10 +82,20 @@ class CameraDriftCheck(Check):
         super().__init__(cfg)
         self._embedder = embedder
 
+    def __getstate__(self) -> dict[str, Any]:
+        # The CNN is rebuilt lazily in each worker process instead of being pickled.
+        state = self.__dict__.copy()
+        if isinstance(state.get("_embedder"), ResNetEmbedder):
+            state["_embedder"] = None
+        return state
+
     @property
     def embed(self) -> Embedder:
         if self._embedder is None:
-            self._embedder = ResNetEmbedder(int(self.cfg.get("input_height", 160)))
+            if self.cfg.get("embedder", "resnet18") == "pixels":
+                self._embedder = pixel_embedder
+            else:
+                self._embedder = ResNetEmbedder(int(self.cfg.get("input_height", 160)))
         return self._embedder
 
     def _key(self, cam: str, task: str) -> str:

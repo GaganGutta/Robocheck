@@ -76,6 +76,7 @@ checks:
   camera_drift:            # 6. distance from the camera's median embedding. score: max robust z
     per_task: true         # baseline per camera and task (falls back to per camera)
     min_group: 5
+    embedder: resnet18     # resnet18 (ImageNet, CPU) or pixels (8x8 pooled gray, for tests)
     input_height: 160      # thumbnails are resized to this height before ResNet-18
     threshold: 4.0
 
@@ -161,3 +162,21 @@ faults:
     mild: {range_fraction: 0.03}
     medium: {range_fraction: 0.1}
     severe: {range_fraction: 0.25}
+
+eval:
+  seed: 0
+  tune_fraction: 0.5        # episodes split 50/50 into tune and held-out, stratified by task
+  bootstrap_resamples: 2000 # resamples of whole episodes, never frames
+  threshold_rule: clean_fpr # clean_fpr: flag at most target_fpr of real tune episodes; or max_f1
+  target_fpr: 0.02
+  slice_min_n: 8            # smallest slice reported in the breakdown
+  callout_min_overall_recall: 0.7
+  callout_gap: 0.25         # call out a slice whose recall is this far below the overall value
+  no_faults: [droid_100]    # set B is evaluated on real data only
+
+labeling:
+  seed: 0
+  n_episodes: 100
+  n_overlap: 30             # episodes the second labeler also labels, for Cohen's kappa
+  borderline_quantile: 0.9
+  stratum_shares: {flagged: 0.4, borderline: 0.3, clean: 0.3}
