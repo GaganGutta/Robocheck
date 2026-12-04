@@ -17,6 +17,7 @@ from robocheck.data.download import local_root, read_revisions
 from robocheck.data.episode import Episode, load_episode
 from robocheck.eval import evaluate as ev
 from robocheck.eval.labels import evaluate_labels
+from robocheck.eval.reference import evaluate_reference, read_reference
 from robocheck.faults.inject import STRENGTHS, inject
 from robocheck.labeling.sample import read_labels
 from robocheck.report import figures, markdown
@@ -89,6 +90,9 @@ def evaluate_all(out: dict[str, Any], cfg: Config, spec: DatasetSpec) -> dict[st
     res["ship"] = ev.ship_summary(results, table, n_boot, seed)
 
     label_dir = cfg.root / "labels" / spec.name
+    res["reference"] = evaluate_reference(
+        results, read_reference(label_dir / "reference.csv"), n_boot, seed
+    )
     sample_path = label_dir / "sample.csv"
     if sample_path.exists():
         sample = pd.read_csv(sample_path)
@@ -326,6 +330,8 @@ def summary_markdown(res: dict[str, Any]) -> str:
         markdown.real_table(res),
         "\n## Hand-labeled set\n",
         markdown.labeled_table(res),
+        "\n## Reference labels\n",
+        markdown.reference_table(res),
         "\n## Ship / no-ship\n",
         markdown.ship_table(res),
     ]

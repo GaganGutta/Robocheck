@@ -147,3 +147,20 @@ def labeled_table(res: dict[str, Any]) -> str:
             f"{iv(lab['kappa_clean_vs_issue'])}"
         )
     return "\n".join(out) + "\n"
+
+
+def reference_table(res: dict[str, Any]) -> str:
+    ref = res.get("reference", {})
+    if ref.get("status") != "ok":
+        return "_No reference labels for this dataset._\n"
+    out = [
+        "| Check | Episodes | Positives | Flagged | Precision | Recall | F1 | Source |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for issue, m in ref["per_issue"].items():
+        out.append(
+            f"| {issue} | {m['n']} | {m['n_positive']} | {m['n_flagged']} | "
+            f"{iv(m['precision'])} | {iv(m['recall'])} | {iv(m['f1'])} | "
+            f"{'; '.join(m['sources'])} |"
+        )
+    return "\n".join(out) + "\n"
