@@ -6,6 +6,6 @@ __pycache__/
 .ruff_cache/
 
 # Raw datasets, frame cache and run outputs stay local
-data/
-reports/
-.sync/
+/data/
+/reports/
+/.sync/
