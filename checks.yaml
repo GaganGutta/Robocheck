@@ -1,0 +1,40 @@
+# robocheck configuration.
+# Every path, dataset definition and threshold used by the pipeline lives in this file.
+# Relative paths are resolved against the directory that contains this file.
+
+paths:
+  data: data/raw        # downloaded LeRobot datasets
+  cache: data/cache     # low resolution frame cache
+  reports: reports      # report folders written by `robocheck run`
+
+datasets:
+  aloha_static:
+    description: >-
+      ALOHA static bimanual teleoperation, 6 tasks. Controlled benchmark (set A):
+      synthetic faults are injected here.
+    repos:
+      - lerobot/aloha_static_battery
+      - lerobot/aloha_static_cups_open
+      - lerobot/aloha_static_screw_driver
+      - lerobot/aloha_static_tape
+      - lerobot/aloha_static_towel
+      - lerobot/aloha_static_vinh_cup
+    disabled_checks: []
+
+  droid_100:
+    description: >-
+      DROID 100 episode sample, in-the-wild scenes. Real-data test set (set B).
+    repos:
+      - lerobot/droid_100
+    # Each DROID episode is recorded in a different scene, so a camera has no
+    # stable "usual view" to measure drift against.
+    disabled_checks: [camera_drift]
+
+cache:
+  target_fps: 10           # cached frames per second (stride = floor(fps / target_fps))
+  width: 160               # cached gray frame width; height keeps the source aspect ratio
+  thumbs_per_episode: 8    # evenly spaced color thumbnails per camera, used for embeddings
+  thumb_width: 128
+  keyframes_only: false    # decode keyframes only (faster when videos use a short GOP)
+  workers: 0               # decode processes; 0 means os.cpu_count()
+  threads_per_worker: 2    # decoder threads inside each process
