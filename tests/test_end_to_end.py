@@ -106,3 +106,35 @@ def test_labeling_app_renders(workspace):
         sys.argv = argv
     assert not at.exception, at.exception
     assert at.markdown[0].value.startswith("### ")
+
+
+def test_bench_estimates_every_stage(workspace):
+    cfg = str(workspace / "checks.yaml")
+    main(
+        [
+            "bench",
+            "--dataset",
+            "tiny",
+            "--config",
+            cfg,
+            "--workers-list",
+            "2",
+            "--decode-episodes",
+            "4",
+            "--episodes",
+            "8",
+        ]
+    )
+    out = json.loads((workspace / "reports" / "bench" / "tiny.json").read_text())
+    assert out["decode"]["decode"][0]["camera_frames_per_s"] > 0
+    est = out["pipeline"]["estimated_full_min"]
+    assert set(est) == {
+        "decode_and_stats",
+        "robot_cache",
+        "fit",
+        "checks_and_injection",
+        "evaluate",
+        "report",
+    }
+    assert out["pipeline"]["sample_episodes"] == 8
+    assert out["pipeline"]["estimated_total_min_excluding_download"] >= 0

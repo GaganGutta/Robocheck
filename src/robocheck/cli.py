@@ -78,23 +78,39 @@ def cmd_cache(cfg: Config, spec: DatasetSpec, args: argparse.Namespace) -> None:
 
 
 def cmd_bench(cfg: Config, spec: DatasetSpec, args: argparse.Namespace) -> None:
-    from robocheck.data.bench import bench_decode
+    from robocheck.data.bench import bench_decode, bench_pipeline
     from robocheck.data.cache import CacheParams
 
     params = CacheParams.from_config(cfg.section("cache", spec))
+    metas = _metas(cfg, spec)
     workers = tuple(int(w) for w in args.workers_list.split(","))
     widths = tuple(int(w) for w in args.stats_widths.split(","))
-    result = bench_decode(
-        _metas(cfg, spec),
-        spec.name,
-        params,
-        cfg.cache_root / "_bench",
-        n_episodes=args.episodes,
-        workers_list=workers,
-        stats_widths=widths,
-        seed=args.seed,
-    )
-    out = cfg.reports_root / "bench" / f"{spec.name}_decode.json"
+    scratch = cfg.cache_root / "_bench"
+    result = {
+        "decode": bench_decode(
+            metas,
+            spec.name,
+            params,
+            scratch,
+            n_episodes=args.decode_episodes,
+            workers_list=workers,
+            stats_widths=widths,
+            seed=args.seed,
+        )
+    }
+    if args.episodes > 0:
+        inject = spec.name not in cfg.section("eval").get("no_faults", [])
+        result["pipeline"] = bench_pipeline(
+            cfg,
+            spec,
+            metas,
+            scratch / "pipeline",
+            args.episodes,
+            workers=max(workers) or os.cpu_count() or 1,
+            seed=args.seed,
+            inject_faults=inject,
+        )
+    out = cfg.reports_root / "bench" / f"{spec.name}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1), encoding="utf-8")
     print(json.dumps(result, indent=1))
@@ -213,7 +229,8 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "label":
             p.add_argument("--labeler", default="a", choices=["a", "b"])
         if name == "bench":
-            p.add_argument("--episodes", type=int, default=16)
+            p.add_argument("--decode-episodes", type=int, default=16)
+            p.add_argument("--episodes", type=int, default=32, help="0 skips the pipeline bench")
             p.add_argument("--workers-list", default="0", help="comma separated, 0 = all cores")
             p.add_argument("--stats-widths", default="0", help="comma separated, 0 = native")
             p.add_argument("--seed", type=int, default=0)

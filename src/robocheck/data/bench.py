@@ -80,3 +80,125 @@ def bench_decode(
         "robot_cache_s_per_episode": round(robot_s / max(n, 1), 4),
         "est_robot_cache_min": round(robot_s / max(n, 1) * total_episodes / 60, 2),
     }
+
+
+def bench_pipeline(
+    cfg: Any,
+    spec: Any,
+    metas: list[DatasetMeta],
+    scratch: Path,
+    n_episodes: int,
+    workers: int,
+    seed: int = 0,
+    inject_faults: bool = True,
+    efficiency: float = 0.85,
+) -> dict[str, Any]:
+    """Run the whole pipeline on a task-stratified sample and scale each stage to the full set.
+
+    Scaling rules (all linear):
+      decode         camera-frames
+      robot cache    episodes
+      fit            tuning episodes
+      checks         summed per-episode check time over (real + injected) episodes, divided by
+                     workers and by an assumed parallel efficiency (`efficiency`)
+      evaluate       result rows (bootstrap cost grows with rows)
+    """
+    import copy
+
+    import pandas as pd
+
+    from robocheck.config import Config
+    from robocheck.data.cache import write_manifest
+    from robocheck.pipeline import run_pipeline, stratified_sample
+    from robocheck.report.build import evaluate_all, write_report
+
+    refs = [r for m in metas for r in m.episodes]
+    df = pd.DataFrame({"uid": [r.uid for r in refs], "task": [r.task for r in refs]})
+    rng = np.random.default_rng(seed)
+    uids = set(stratified_sample(df, n_episodes, "task", rng)["uid"])
+    n_sample = len(uids)
+
+    raw = copy.deepcopy(cfg.raw)
+    shutil.rmtree(scratch, ignore_errors=True)
+    raw.setdefault("paths", {})
+    raw["paths"]["cache"] = str(scratch / "cache")
+    raw["paths"]["reports"] = str(scratch / "reports")
+    tune_fraction = float(raw.get("eval", {}).get("tune_fraction", 0.5))
+    held_full = max(1, round(len(refs) * (1 - tune_fraction)))
+    held_sample = max(1, round(n_sample * (1 - tune_fraction)))
+    n_per_full = int(raw.get("faults", {}).get("episodes_per_config", 60))
+    n_per_sample = max(1, round(min(n_per_full, held_full) * held_sample / held_full))
+    raw.setdefault("faults", {})["episodes_per_config"] = n_per_sample
+    sub = Config(raw, cfg.root)
+    params = CacheParams.from_config(sub.section("cache", spec))
+
+    t0 = time.perf_counter()
+    write_robot_cache(metas, spec.name, sub.cache_root, uids)
+    robot_s = time.perf_counter() - t0
+    t0 = time.perf_counter()
+    stats = run_jobs(make_jobs(metas, spec.name, sub.cache_root, params, uids), params, workers)
+    decode_s = time.perf_counter() - t0
+    write_manifest(sub.cache_root, spec.name, params, {"bench": True})
+    frames_sample = sum(s.frames_covered for s in stats)
+
+    out = run_pipeline(sub, spec, workers, log=lambda m: None, inject_faults=inject_faults)
+    t0 = time.perf_counter()
+    res = evaluate_all(out, sub, spec)
+    eval_s = time.perf_counter() - t0
+    t0 = time.perf_counter()
+    from robocheck.checks import build_checks
+    from robocheck.pipeline import fit_checks
+
+    checks = build_checks(sub, spec)
+    fit_checks(
+        checks, list(out["table"].loc[out["table"]["split"] == "tune", "dir"]), lambda m: None
+    )
+    write_report(out, res, sub, spec, checks, scratch / "reports" / spec.name, dict(out["timings"]))
+    report_s = time.perf_counter() - t0
+
+    tm = out["timings"]
+    n_tune_sample = int((out["table"]["split"] == "tune").sum())
+    n_tune_full = len(refs) - held_full
+    from robocheck.faults.inject import FAULTS, STRENGTHS
+
+    n_inj_full = (
+        len([f for f in FAULTS if f in raw["faults"]]) * len(STRENGTHS) * min(n_per_full, held_full)
+        if inject_faults
+        else 0
+    )
+    units_sample = tm["n_checked_real"] + tm["n_checked_injected"]
+    units_full = len(refs) + n_inj_full
+    frames_full = sum(m.total_frames * len(m.cameras) for m in metas)
+    est = {
+        "decode_and_stats": decode_s * frames_full / max(frames_sample, 1),
+        "robot_cache": robot_s * len(refs) / n_sample,
+        "fit": tm["fit_s"] * n_tune_full / max(n_tune_sample, 1),
+        "checks_and_injection": tm["checks_busy_s"]
+        / max(units_sample, 1)
+        * units_full
+        / max(workers, 1)
+        / efficiency,
+        "evaluate": eval_s * units_full / max(units_sample, 1),
+        "report": report_s,
+    }
+    shutil.rmtree(scratch, ignore_errors=True)
+    return {
+        "sample_episodes": n_sample,
+        "sample_injected": int(tm["n_checked_injected"]),
+        "full_episodes": len(refs),
+        "full_injected": n_inj_full,
+        "workers": workers,
+        "assumed_parallel_efficiency": efficiency,
+        "measured_s": {
+            "decode_and_stats": round(decode_s, 1),
+            "robot_cache": round(robot_s, 1),
+            "fit": round(tm["fit_s"], 1),
+            "checks_wall": round(tm["checks_s"], 1),
+            "checks_busy_sum": round(tm["checks_busy_s"], 1),
+            "evaluate": round(eval_s, 1),
+            "report": round(report_s, 1),
+        },
+        "estimated_full_min": {k: round(v / 60, 1) for k, v in est.items()},
+        "estimated_total_min_excluding_download": round(sum(est.values()) / 60, 1),
+        "sample_results_dataset": res.get("dataset"),
+    }
