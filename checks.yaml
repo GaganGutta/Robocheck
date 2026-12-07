@@ -29,6 +29,17 @@ datasets:
     # Each DROID episode is recorded in a different scene, so a camera has no
     # stable "usual view" to measure drift against.
     disabled_checks: [camera_drift]
+    overrides:
+      preprocess:
+        # state = Cartesian position (3), Euler angles (3), gripper (1); the angles wrap at pi
+        unwrap_state: [motor_3, motor_4, motor_5]
+      checks:
+        motion_mismatch:
+          action_kind: velocity      # actions are velocity commands in [-1, 1], plus gripper
+        sensor:
+          pair_actions: false        # actions are velocities, not targets for the state
+          skip_clip_channels: [motor_6]
+          skip_flat_channels: [motor_6]
 
 cache:
   # Every frame is decoded once. Per-frame stats (mean, std, difference to the previous frame,
