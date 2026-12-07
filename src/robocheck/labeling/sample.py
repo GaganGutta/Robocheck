@@ -24,14 +24,12 @@ STRATA = ("flagged", "borderline", "clean")
 
 def assign_strata(results: pd.DataFrame, borderline_quantile: float) -> pd.Series:
     real = results[(results["kind"] == "real") & results["applicable"]].copy()
-    real["pct"] = real.groupby("check")["score"].rank(pct=True, method="max")
-    real.loc[real["score"] <= 0, "pct"] = 0.0
-    per_ep = real.groupby("uid").agg(flag=("flag", "any"), pct=("pct", "max"))
-    strata = np.where(
-        per_ep["flag"],
-        "flagged",
-        np.where(per_ep["pct"] >= borderline_quantile, "borderline", "clean"),
-    )
+    # strictly above the check's quantile, so a score shared by many episodes (ties) does not
+    # make all of them borderline
+    cut = real.groupby("check")["score"].transform(lambda s: s.quantile(borderline_quantile))
+    real["near"] = (real["score"] > cut) & (real["score"] > 0)
+    per_ep = real.groupby("uid").agg(flag=("flag", "any"), near=("near", "any"))
+    strata = np.where(per_ep["flag"], "flagged", np.where(per_ep["near"], "borderline", "clean"))
     return pd.Series(strata, index=per_ep.index, name="stratum")
 
 

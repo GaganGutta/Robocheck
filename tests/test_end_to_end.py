@@ -138,3 +138,21 @@ def test_bench_estimates_every_stage(workspace):
     }
     assert out["pipeline"]["sample_episodes"] == 8
     assert out["pipeline"]["estimated_total_min_excluding_download"] >= 0
+
+
+def test_borderline_stratum_ignores_ties():
+    import pandas as pd
+
+    from robocheck.labeling.sample import assign_strata
+
+    uids = [f"e{i}" for i in range(20)]
+    rows = []
+    for i, u in enumerate(uids):
+        # check a: every episode has the same positive score; check b: one distinct score each
+        rows.append({"uid": u, "check": "a", "score": 1.0, "flag": False})
+        rows.append({"uid": u, "check": "b", "score": float(i), "flag": i == 19})
+    res = pd.DataFrame(rows).assign(kind="real", applicable=True)
+    strata = assign_strata(res, 0.9)
+    assert strata["e19"] == "flagged"
+    assert strata["e18"] == "borderline"
+    assert (strata[uids[:17]] == "clean").all()
