@@ -97,6 +97,7 @@ checks:
     sync_window_s: 0.1     # lag resolution: joint speed and frame difference averaged per window
     sync_tolerance_s: 0.25 # lag up to this is normal
     sync_min_corr: 0.2     # ignore lag estimates with weaker correlation than this
+    sync_quantile: 99.5    # per-camera lag tolerance: this quantile of clean tuning lags
     threshold: 0.05
 
   camera_drift:            # 6. distance from the camera's median embedding. score: max robust z

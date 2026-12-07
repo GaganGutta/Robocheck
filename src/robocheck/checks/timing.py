@@ -49,17 +49,57 @@ class TimingCheck(Check):
     * frame count mismatch between each video and the data table
     * fps drift: |median step - 1/fps| accumulated over the episode
     * non-monotonic or duplicate timestamps
-    * camera sync: lag between each camera's image motion and the robot's joint speed,
-      beyond a tolerance (`sync_tolerance_s`)
+    * camera sync: lag between each camera's image motion and the robot's joint speed, beyond
+      that camera's tolerance. The tolerance is the `sync_quantile` of the lags seen on clean
+      tuning episodes (at least `sync_tolerance_s`), because how well image motion tracks joint
+      speed differs a lot between cameras.
 
     Score: the sum of these, in seconds.
     """
 
     name = "timing"
 
+    def fit_begin(self, ctx) -> None:
+        super().fit_begin(ctx)
+        self._lags: dict[str, list[float]] = {}
+        self.sync_tol: dict[str, float] = {}
+
+    def camera_lags(self, ep: Episode) -> dict[str, tuple[float, float]]:
+        """Per camera: (|lag| in seconds, correlation at that lag)."""
+        max_lag_s = float(self.cfg.get("max_lag_s", 2.0))
+        win = max(1, int(round(float(self.cfg.get("sync_window_s", 0.1)) * ep.fps)))
+        n_win = int(np.ceil(len(ep.timestamps) / win))
+        speed = window_means(
+            self.ctx.norm.step_speed(ep, "states"), np.arange(len(ep.timestamps)), n_win, win
+        )
+        step_s = win / ep.fps
+        out = {}
+        for cam, fr in ep.frames.items():
+            if len(fr.stat_diff) < 10 * win:
+                continue
+            motion = window_means(fr.stat_diff, fr.stat_idx, n_win, win)
+            ok = np.isfinite(speed) & np.isfinite(motion)
+            lag, c = best_lag(speed[ok], motion[ok], int(round(max_lag_s / step_s)))
+            out[cam] = (abs(lag) * step_s, c)
+        return out
+
+    def fit_observe(self, ep: Episode) -> None:
+        min_corr = float(self.cfg.get("sync_min_corr", 0.2))
+        for cam, (lag_s, c) in self.camera_lags(ep).items():
+            if c >= min_corr:
+                self._lags.setdefault(cam, []).append(lag_s)
+
+    def fit_end(self) -> None:
+        base = float(self.cfg.get("sync_tolerance_s", 0.25))
+        q = float(self.cfg.get("sync_quantile", 99.5))
+        for cam, lags in self._lags.items():
+            self.sync_tol[cam] = max(base, float(np.percentile(lags, q)))
+
+    def fitted_state(self) -> dict[str, Any]:
+        return {"sync_tolerance_s": self.sync_tol}
+
     def run(self, ep: Episode) -> CheckResult:
         gap_factor = float(self.cfg.get("gap_factor", 1.5))
-        max_lag_s = float(self.cfg.get("max_lag_s", 2.0))
         sync_tol = float(self.cfg.get("sync_tolerance_s", 0.25))
         min_corr = float(self.cfg.get("sync_min_corr", 0.2))
         fps = ep.fps
@@ -82,20 +122,11 @@ class TimingCheck(Check):
         details.update(video_missing=video_missing, count_mismatch=count_mismatch)
 
         sync_excess = 0.0
-        win = max(1, int(round(float(self.cfg.get("sync_window_s", 0.1)) * fps)))
-        n_win = int(np.ceil(len(ts) / win))
-        speed = window_means(self.ctx.norm.step_speed(ep, "states"), np.arange(len(ts)), n_win, win)
-        step_s = win / fps
-        for cam, fr in ep.frames.items():
-            if len(fr.stat_diff) < 10 * win:
-                continue
-            motion = window_means(fr.stat_diff, fr.stat_idx, n_win, win)
-            ok = np.isfinite(speed) & np.isfinite(motion)
-            lag, c = best_lag(speed[ok], motion[ok], int(round(max_lag_s / step_s)))
-            lag_s = abs(lag) * step_s
+        for cam, (lag_s, c) in self.camera_lags(ep).items():
             details[f"lag_s_{cam}"] = round(lag_s, 3)
             if c >= min_corr:
-                sync_excess = max(sync_excess, lag_s - sync_tol)
+                tol = getattr(self, "sync_tol", {}).get(cam, sync_tol)
+                sync_excess = max(sync_excess, lag_s - tol)
         sync_excess = max(sync_excess, 0.0)
         details["sync_excess_s"] = round(sync_excess, 3)
 
