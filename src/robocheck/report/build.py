@@ -188,7 +188,12 @@ def strip_for(cfg: Config, check: Check, ep: Episode, path: Path, title: str, k:
             np.sort(native_flags), np.flatnonzero(np.diff(np.sort(native_flags)) > step) + 1
         ):
             spans.append((s[0] / ep.fps, (s[-1] + step) / ep.fps))
-    details = ", ".join(f"{k_}={v}" for k_, v in list(r.details.items())[:5])
+    # the details that explain the flag first: non-zero values before zeros
+    items = sorted(
+        r.details.items(),
+        key=lambda kv: kv[1] is None or (isinstance(kv[1], (int, float, str)) and not kv[1]),
+    )
+    details = ", ".join(f"{k_}={v}" for k_, v in items[:6])
     figures.failure_strip(
         frames,
         idx,
