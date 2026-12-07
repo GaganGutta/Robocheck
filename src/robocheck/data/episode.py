@@ -11,16 +11,31 @@ from typing import Any
 
 import numpy as np
 
+STAT_FIELDS = ("stat_idx", "stat_mean", "stat_std", "stat_diff", "stat_lap", "stat_lap_blur")
+
 
 @dataclass
 class CameraFrames:
-    """Low resolution view of one camera for one episode."""
+    """One camera for one episode: full-rate frame statistics plus a low resolution view.
 
-    gray: np.ndarray  # (N, h, w) uint8, cached frames
+    The stat_* arrays have one entry per decoded video frame (every frame, no subsampling).
+    The gray frames and thumbnails are subsampled and only feed the camera drift check, the
+    scene-change part of the idle check and the failure strips.
+    """
+
+    gray: np.ndarray  # (N, h, w) uint8, cached frames every `stride` frames
     frame_idx: np.ndarray  # (N,) int64, native frame index of each cached frame
     pts: np.ndarray  # (M,) float64, episode-relative presentation time of every video frame
     thumbs: np.ndarray  # (K, th, tw, 3) uint8 color thumbnails
     thumb_idx: np.ndarray  # (K,) int64, native frame index of each thumbnail
+    stat_idx: np.ndarray = field(default_factory=lambda: np.zeros(0, np.int64))
+    stat_mean: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    stat_std: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    stat_diff: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    stat_lap: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    stat_lap_blur: np.ndarray = field(default_factory=lambda: np.zeros((0, 0), np.float32))
+    blur_sigmas: tuple[float, ...] = ()  # native pixels, one per stat_lap_blur column
+    stats_hw: tuple[int, int] = (0, 0)  # resolution the stats were computed at
 
     def copy(self) -> CameraFrames:
         return CameraFrames(
@@ -29,7 +44,14 @@ class CameraFrames:
             self.pts.copy(),
             self.thumbs.copy(),
             self.thumb_idx.copy(),
+            *(getattr(self, f).copy() for f in STAT_FIELDS),
+            blur_sigmas=self.blur_sigmas,
+            stats_hw=self.stats_hw,
         )
+
+    def select_stats(self, mask: np.ndarray) -> None:
+        for f in STAT_FIELDS:
+            setattr(self, f, getattr(self, f)[mask])
 
 
 @dataclass
@@ -106,7 +128,24 @@ def save_camera(directory: Path, camera: str, frames: CameraFrames) -> None:
         pts=frames.pts,
         thumbs=frames.thumbs,
         thumb_idx=frames.thumb_idx,
+        blur_sigmas=np.asarray(frames.blur_sigmas, np.float64),
+        stats_hw=np.asarray(frames.stats_hw, np.int64),
+        **{f: getattr(frames, f) for f in STAT_FIELDS},
     )
+
+
+def load_camera(path: Path) -> CameraFrames:
+    with np.load(path) as c:
+        return CameraFrames(
+            c["gray"],
+            c["frame_idx"],
+            c["pts"],
+            c["thumbs"],
+            c["thumb_idx"],
+            *(c[f] for f in STAT_FIELDS),
+            blur_sigmas=tuple(float(x) for x in c["blur_sigmas"]),
+            stats_hw=(int(c["stats_hw"][0]), int(c["stats_hw"][1])),
+        )
 
 
 def load_episode(directory: Path) -> Episode:
@@ -118,10 +157,7 @@ def load_episode(directory: Path) -> Episode:
         path = directory / f"cam_{cam}.npz"
         if not path.exists():
             continue
-        with np.load(path) as c:
-            frames[cam] = CameraFrames(
-                c["gray"], c["frame_idx"], c["pts"], c["thumbs"], c["thumb_idx"]
-            )
+        frames[cam] = load_camera(path)
     return Episode(
         uid=meta["uid"],
         dataset=meta["dataset"],

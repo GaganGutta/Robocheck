@@ -83,6 +83,7 @@ def cmd_bench(cfg: Config, spec: DatasetSpec, args: argparse.Namespace) -> None:
 
     params = CacheParams.from_config(cfg.section("cache", spec))
     workers = tuple(int(w) for w in args.workers_list.split(","))
+    widths = tuple(int(w) for w in args.stats_widths.split(","))
     result = bench_decode(
         _metas(cfg, spec),
         spec.name,
@@ -90,6 +91,7 @@ def cmd_bench(cfg: Config, spec: DatasetSpec, args: argparse.Namespace) -> None:
         cfg.cache_root / "_bench",
         n_episodes=args.episodes,
         workers_list=workers,
+        stats_widths=widths,
         seed=args.seed,
     )
     out = cfg.reports_root / "bench" / f"{spec.name}_decode.json"
@@ -213,6 +215,7 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "bench":
             p.add_argument("--episodes", type=int, default=16)
             p.add_argument("--workers-list", default="0", help="comma separated, 0 = all cores")
+            p.add_argument("--stats-widths", default="0", help="comma separated, 0 = native")
             p.add_argument("--seed", type=int, default=0)
     return parser
 

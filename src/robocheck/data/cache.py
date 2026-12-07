@@ -1,12 +1,17 @@
 """Decode each video once into a small cache that every check reads.
 
-Per episode and camera the cache stores:
-  * gray frames at reduced width and frame rate (uint8)
-  * the presentation time of every video frame in the episode (for timing checks)
-  * a few evenly spaced color thumbnails (for the camera embedding check)
+In a single decode pass, per episode and camera, the cache stores:
+  * statistics of every frame (mean, std, difference to the previous frame, Laplacian
+    variance, and Laplacian variance under each blur sigma used for fault injection), computed
+    at `stats_width` (0 = native resolution). The blank, frozen and blur checks read these, so
+    they see every frame.
+  * gray frames at reduced width, every `stride` frames, for the idle check's scene change
+    and the failure strips
+  * a few evenly spaced color thumbnails, for the camera drift embeddings
+  * the presentation time of every video frame, for the timing check
 
-Robot arrays (timestamps, actions, states, effort) are copied next to them so the
-checks never touch the raw parquet files again.
+Robot arrays (timestamps, actions, states, effort) are copied next to them so the checks never
+touch the raw parquet files again.
 """
 
 from __future__ import annotations
@@ -20,9 +25,11 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+import cv2
 import numpy as np
 
 from robocheck.data.episode import CameraFrames, episode_dir, save_camera, save_robot
+from robocheck.data.framestats import StatsAccumulator
 from robocheck.data.lerobot import DatasetMeta, EpisodeRef, read_robot_arrays
 
 
@@ -32,14 +39,18 @@ class CacheParams:
     width: int = 160
     thumbs_per_episode: int = 8
     thumb_width: int = 128
-    keyframes_only: bool = False
+    stats_width: int = 0  # 0 = native resolution
+    blur_sigmas_native_px: tuple[float, ...] = (1.5, 3.0, 6.0)
     threads_per_worker: int = 2
     segments_per_job: int = 8
 
     @classmethod
     def from_config(cls, section: dict[str, Any]) -> CacheParams:
         fields = cls.__dataclass_fields__
-        return cls(**{k: v for k, v in section.items() if k in fields})
+        kw = {k: v for k, v in section.items() if k in fields}
+        if "blur_sigmas_native_px" in kw:
+            kw["blur_sigmas_native_px"] = tuple(float(x) for x in kw["blur_sigmas_native_px"])
+        return cls(**kw)
 
     def stride(self, fps: float) -> int:
         return max(1, int(fps // self.target_fps))
@@ -47,6 +58,8 @@ class CacheParams:
 
 def scaled_hw(src_hw: tuple[int, int], width: int) -> tuple[int, int]:
     h, w = src_hw
+    if width <= 0 or width >= w:
+        return h, w
     return max(2, int(round(h * width / w / 2)) * 2), width
 
 
@@ -81,16 +94,18 @@ class DecodeStats:
 class _SegAcc:
     job: SegmentJob
     thumb_targets: np.ndarray
+    stats: StatsAccumulator
     gray: list[np.ndarray] = field(default_factory=list)
     frame_idx: list[int] = field(default_factory=list)
     pts: list[float] = field(default_factory=list)
     thumbs: list[np.ndarray] = field(default_factory=list)
     thumb_idx: list[int] = field(default_factory=list)
-    last_bucket: int = -1
     done: bool = False
 
 
-def _finalize(acc: _SegAcc, camera: str, hw: tuple[int, int], thw: tuple[int, int]) -> None:
+def _finalize(
+    acc: _SegAcc, camera: str, hw: tuple[int, int], thw: tuple[int, int], shw: tuple[int, int]
+) -> None:
     gray = np.stack(acc.gray) if acc.gray else np.zeros((0, *hw), np.uint8)
     thumbs = np.stack(acc.thumbs) if acc.thumbs else np.zeros((0, *thw, 3), np.uint8)
     frames = CameraFrames(
@@ -99,10 +114,14 @@ def _finalize(acc: _SegAcc, camera: str, hw: tuple[int, int], thw: tuple[int, in
         pts=np.sort(np.asarray(acc.pts, np.float64)),
         thumbs=thumbs,
         thumb_idx=np.asarray(acc.thumb_idx, np.int64),
+        **acc.stats.arrays(),
+        blur_sigmas=acc.stats.sigmas_native,
+        stats_hw=shw,
     )
     save_camera(Path(acc.job.out_dir), camera, frames)
     acc.done = True
     acc.gray, acc.thumbs = [], []
+    acc.stats = StatsAccumulator(acc.stats.sigmas_px, acc.stats.sigmas_native)
 
 
 def decode_job(job: DecodeJob, params: CacheParams) -> DecodeStats:
@@ -113,13 +132,18 @@ def decode_job(job: DecodeJob, params: CacheParams) -> DecodeStats:
     stride = params.stride(job.fps)
     hw = scaled_hw(job.src_hw, params.width)
     thw = scaled_hw(job.src_hw, params.thumb_width)
+    shw = scaled_hw(job.src_hw, params.stats_width)
+    scale = shw[1] / job.src_hw[1]
+    sigmas_px = tuple(s * scale for s in params.blur_sigmas_native_px)
     tol = 0.25 / job.fps
     segs = job.segments
     starts = np.array([s.from_ts for s in segs])
     k = params.thumbs_per_episode
-    accs = [
-        _SegAcc(s, np.unique(np.round(np.linspace(0, s.length - 1, k)).astype(int))) for s in segs
-    ]
+    accs = []
+    for s in segs:
+        targets = np.unique(np.round(np.linspace(0, s.length - 1, k)).astype(int))
+        stats = StatsAccumulator(sigmas_px, params.blur_sigmas_native_px)
+        accs.append(_SegAcc(s, targets, stats))
     end_time = segs[-1].to_ts
     margin = 1.0  # seconds; covers frames still buffered in a threaded decoder
     decoded = 0
@@ -133,8 +157,6 @@ def decode_job(job: DecodeJob, params: CacheParams) -> DecodeStats:
         stream = container.streams.video[0]
         stream.thread_type = "AUTO"
         stream.codec_context.thread_count = params.threads_per_worker
-        if params.keyframes_only:
-            stream.codec_context.skip_frame = "NONKEY"
         tb = float(stream.time_base)
         if segs[0].from_ts > 1.0:
             container.seek(int(segs[0].from_ts / tb), stream=stream, backward=True)
@@ -154,20 +176,18 @@ def decode_job(job: DecodeJob, params: CacheParams) -> DecodeStats:
                     continue
                 a = accs[i]
                 idx = int(round((t - segs[i].from_ts) * job.fps))
-                cache_it = (
-                    (idx // stride > a.last_bucket)
-                    if params.keyframes_only
-                    else (idx % stride == 0)
-                )
-                if cache_it:
-                    a.last_bucket = idx // stride
-                    img = frame.reformat(width=hw[1], height=hw[0], format="gray").to_ndarray()
-                    a.gray.append(np.ascontiguousarray(img[:, : hw[1]]))
+                g = frame.reformat(width=shw[1], height=shw[0], format="gray").to_ndarray()
+                g = np.ascontiguousarray(g[:, : shw[1]])
+                a.stats.add(g, idx)
+                if idx % stride == 0:
+                    small = (
+                        g if shw == hw else cv2.resize(g, hw[::-1], interpolation=cv2.INTER_AREA)
+                    )
+                    a.gray.append(small)
                     a.frame_idx.append(idx)
                 thumb = None
-                while (
-                    len(a.thumbs) < len(a.thumb_targets) and idx >= a.thumb_targets[len(a.thumbs)]
-                ):
+                targets = a.thumb_targets
+                while len(a.thumbs) < len(targets) and idx >= targets[len(a.thumbs)]:
                     if thumb is None:
                         rgb = frame.reformat(width=thw[1], height=thw[0], format="rgb24")
                         thumb = np.ascontiguousarray(rgb.to_ndarray()[:, : thw[1]])
@@ -175,13 +195,13 @@ def decode_job(job: DecodeJob, params: CacheParams) -> DecodeStats:
                     a.thumb_idx.append(idx)
             if ptime is not None:
                 while nxt < len(segs) and ptime > segs[nxt].to_ts + margin:
-                    _finalize(accs[nxt], job.camera, hw, thw)
+                    _finalize(accs[nxt], job.camera, hw, thw, shw)
                     nxt += 1
                 if ptime > end_time + margin:
                     break
     for a in accs:
         if not a.done:
-            _finalize(a, job.camera, hw, thw)
+            _finalize(a, job.camera, hw, thw, shw)
     return DecodeStats(
         video=job.video,
         camera=job.camera,

@@ -23,7 +23,7 @@ def bench_decode(
     scratch: Path,
     n_episodes: int = 16,
     workers_list: tuple[int, ...] = (0,),
-    modes: tuple[bool, ...] = (False, True),
+    stats_widths: tuple[int, ...] = (0,),
     seed: int = 0,
 ) -> dict[str, Any]:
     refs = [r for m in metas for r in m.episodes]
@@ -34,11 +34,11 @@ def bench_decode(
     total_episodes = len(refs)
 
     rows: list[dict[str, Any]] = []
-    for keyframes_only in modes:
+    for stats_width in stats_widths:
         for w in workers_list:
             workers = w or os.cpu_count() or 1
-            p = replace(params, keyframes_only=keyframes_only, segments_per_job=1)
-            out = scratch / f"kf{int(keyframes_only)}_w{workers}"
+            p = replace(params, stats_width=stats_width, segments_per_job=1)
+            out = scratch / f"sw{stats_width}_w{workers}"
             shutil.rmtree(out, ignore_errors=True)
             jobs = make_jobs(metas, dataset, out, p, uids)
             t0 = time.perf_counter()
@@ -49,7 +49,7 @@ def bench_decode(
             rate = covered / wall
             rows.append(
                 {
-                    "keyframes_only": keyframes_only,
+                    "stats_width": stats_width or "native",
                     "workers": workers,
                     "threads_per_worker": p.threads_per_worker,
                     "camera_frames_covered": covered,

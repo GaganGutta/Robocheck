@@ -60,15 +60,24 @@ def test_v3_cache_maps_frames_to_episodes(v3, tmp_path):
         assert cam.thumb_idx[0] == 0 and cam.thumb_idx[-1] == ep.length - 1
 
 
-def test_v3_keyframes_only(v3, tmp_path):
+def test_v3_stats_cover_every_frame(v3, tmp_path):
     meta = load_meta(v3, "test/ds")
-    eps = build(tmp_path, meta, replace(PARAMS, keyframes_only=True))
-    for ep in eps:
-        idx = ep.frames["cam_b"].frame_idx
-        stride = PARAMS.stride(20)
-        assert len(np.unique(idx // stride)) == len(idx)  # at most one frame per stride bucket
-        assert len(idx) >= ep.length // stride - 1
-        assert len(ep.frames["cam_b"].pts) == ep.length  # PTS still covers every frame
+    params = replace(PARAMS, stats_width=0, blur_sigmas_native_px=(1.0, 3.0))
+    eps = build(tmp_path, meta, params)
+    starts = [0, 23, 54]
+    for ep, start in zip(eps, starts, strict=True):
+        cam = ep.frames["cam_b"]
+        assert list(cam.stat_idx) == list(range(ep.length))  # every frame, no subsampling
+        assert cam.stats_hw == (96, 128)
+        assert cam.blur_sigmas == (1.0, 3.0)
+        expected = [frame_level(1000 + start + i) for i in range(ep.length)]
+        # mean is dominated by the painted level (the white square adds a fixed offset)
+        corr = np.corrcoef(cam.stat_mean, expected)[0, 1]
+        assert corr > 0.99
+        assert (cam.stat_diff > 0).all()
+        # more blur, less Laplacian variance
+        assert (cam.stat_lap_blur[:, 0] < cam.stat_lap).all()
+        assert (cam.stat_lap_blur[:, 1] < cam.stat_lap_blur[:, 0]).all()
 
 
 def test_v2_layout(tmp_path):
