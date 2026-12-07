@@ -73,7 +73,7 @@ class Check:
         raise NotImplementedError
 
     def result(self, score: float, **kwargs: Any) -> CheckResult:
-        score = float(score) if np.isfinite(score) else 0.0
+        score = 0.0 if np.isnan(score) else float(score)  # +inf is allowed: a hard failure
         return CheckResult(self.name, score, score > self.threshold, **kwargs)
 
     def not_applicable(self, reason: str) -> CheckResult:

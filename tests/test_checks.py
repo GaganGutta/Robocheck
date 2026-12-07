@@ -146,11 +146,12 @@ def test_sensor(tune):
     nan = clean.copy()
     nan.effort[50:55, 1] = np.nan
     r = check.run(nan)
-    assert r.details["nonfinite"] == 5 and r.flag
+    assert r.details["nonfinite"] == 5 and r.flag and np.isinf(r.score)
 
     spike = clean.copy()
     spike.states[200, 0] += 3.0
-    assert check.run(spike).details["spike"] >= 1
+    r = check.run(spike)
+    assert r.details["spike"] >= 1 and r.score >= 1.0  # one spike is not outweighed by seconds
 
     flat = clean.copy()
     flat.effort[100:160, 0] = flat.effort[100, 0]

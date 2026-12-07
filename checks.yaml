@@ -115,7 +115,8 @@ checks:
     min_group: 5           # tasks with fewer tuning episodes use dataset-wide typical values
     threshold: 0.6
 
-  sensor:                  # 8. state and effort anomalies. score: seconds with a flagged sample
+  sensor:                  # 8. state and effort anomalies. score: inf on any NaN, else the worst
+                           # type's flagged samples / its clean ref_quantile count
     use_effort: true
     pair_actions: true     # pair state channels with the action channel of the same name
     spike_k: 3.0           # spike when |x - running median| > spike_k * clean residual quantile
@@ -131,7 +132,8 @@ checks:
                            # tracking residual
     skip_clip_channels: [gripper]
     skip_flat_channels: [gripper]
-    threshold: 0.0
+    ref_quantile: 99       # per-type reference count: this quantile over clean tuning episodes
+    threshold: 1.0
 
 # Synthetic faults (step 3). Each fault is injected at three strengths into held-out episodes.
 # Durations are seconds of native video; sizes are fractions of the image or the episode.
