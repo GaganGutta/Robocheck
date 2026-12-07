@@ -280,11 +280,15 @@ def write_report(
     if "synthetic" in res:
         curves = ev.pr_curves(results, out["checks"])
         (report_dir / "pr_curves.json").write_text(json.dumps(curves), encoding="utf-8")
+        ecfg = cfg.section("eval", spec)
+        budget = float(ecfg["target_fpr"]) if ecfg.get("threshold_rule") == "clean_fpr" else None
         figures.pr_curves(
             curves,
             operating_points(res),
             fig_dir / "pr_curves.png",
             f"{spec.name}: precision vs recall on injected faults",
+            res["thresholds"],
+            budget,
         )
         callouts = res.get("slices", {}).get("callouts", [])
         figures.slice_dots(

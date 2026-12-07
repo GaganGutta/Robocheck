@@ -107,12 +107,15 @@ def ship_table(res: dict[str, Any]) -> str:
     s = res.get("ship")
     if not s:
         return ""
+    share = s["hours_rejected"] / max(s["hours_total"], 1e-9) * 100
     head = (
-        f"- Episodes: {s['episodes']} ({s['hours_total']:.2f} h)\n"
-        f"- Rejected (all episodes): {s['rejected_episodes']}, "
-        f"{iv(s['reject_rate_all'], pct=True)}, {s['hours_rejected']:.2f} h "
-        f"({s['hours_rejected'] / max(s['hours_total'], 1e-9) * 100:.1f}% of hours)\n"
-        f"- Reject rate on the held-out split only: {iv(s['reject_rate_heldout'], pct=True)}\n\n"
+        f"- Episodes: {s['episodes']} ({s['hours_total']:.2f} h of robot time)\n"
+        f"- Combined reject rate, all checks (an episode counts once): "
+        f"{iv(s['reject_rate_all'], pct=True)}, {s['rejected_episodes']} episodes, "
+        f"{s['hours_rejected']:.2f} h ({share:.1f}% of hours)\n"
+        f"- Same, held-out split only: {iv(s['reject_rate_heldout'], pct=True)}\n"
+        f"- Per-check flag rates added up: {s['sum_of_check_rates'] * 100:.1f}% "
+        f"(the gap to the combined rate is episodes flagged by more than one check)\n\n"
     )
     rows = ["| Check | Episodes flagged | Only reason | Hours flagged |", "|---|---|---|---|"]
     for check, b in sorted(s["by_check"].items(), key=lambda kv: -kv[1]["episodes"]):

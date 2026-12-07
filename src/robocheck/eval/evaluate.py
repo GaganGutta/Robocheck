@@ -271,5 +271,7 @@ def ship_summary(results: pd.DataFrame, table: pd.DataFrame, n_boot: int, seed: 
         if held.any()
         else float("nan"),
         "by_check": by_check,
+        # what the per-check rates would add up to if no episode were flagged twice
+        "sum_of_check_rates": float(flags.sum(axis=0).sum() / max(len(flags), 1)),
         "rejected_uids": sorted(flags.index[rejected].tolist()),
     }

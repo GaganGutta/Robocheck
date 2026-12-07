@@ -40,8 +40,11 @@ def pr_curves(
     operating: dict[str, dict[str, dict]],
     path: Path,
     title: str,
+    thresholds: dict[str, dict] | None = None,
+    budget: float | None = None,
 ) -> None:
-    """One panel per check; one line per strength; the tuned operating point marked."""
+    """One panel per check; one line per strength; the tuned threshold marked on each line and
+    written in the panel, with the share of clean tuning episodes it flags."""
     checks = [c for c in curves if curves[c]]
     if not checks:
         return
@@ -76,12 +79,40 @@ def pr_curves(
                 )
         ax.set_xlim(-0.02, 1.02)
         ax.set_ylim(0.4, 1.02)
-        ax.set_title(check, fontsize=10, color=TEXT)
+        ax.set_title(check, fontsize=10, color=TEXT, pad=16)
+        t = (thresholds or {}).get(check)
+        if t:
+            rate = t.get("tune_flag_rate")
+            note = f"threshold {t['tuned']:.3g}"
+            if isinstance(rate, float):
+                note += f", flags {rate * 100:.1f}% of clean tune episodes"
+            ax.text(
+                0.5,
+                1.02,
+                note,
+                transform=ax.transAxes,
+                fontsize=7,
+                color=TEXT_2,
+                ha="center",
+                va="bottom",
+            )
         ax.set_xlabel("recall", fontsize=8, color=TEXT_2)
         ax.set_ylabel("precision", fontsize=8, color=TEXT_2)
     for ax in list(axes.flat)[len(checks) :]:
         ax.axis("off")
     handles, labels = axes.flat[0].get_legend_handles_labels()
+    handles.append(
+        plt.Line2D(
+            [],
+            [],
+            marker="o",
+            color=TEXT_2,
+            linestyle="none",
+            markersize=7,
+            markeredgecolor="white",
+        )
+    )
+    labels.append("tuned threshold" + (f"\n({budget * 100:g}% clean budget)" if budget else ""))
     fig.legend(
         handles,
         labels,
@@ -95,11 +126,12 @@ def pr_curves(
     fig.text(
         0.01,
         0.005,
-        "Markers: tuned threshold. Held-out split, injected vs clean originals.",
+        "Markers: the tuned threshold on each curve. Held-out split, injected copies vs their "
+        "clean originals.",
         fontsize=8,
         color=TEXT_2,
     )
-    fig.tight_layout(rect=(0, 0.02, 0.92, 0.95))
+    fig.tight_layout(rect=(0, 0.02, 0.86, 0.95))
     fig.savefig(path, dpi=130)
     plt.close(fig)
 
