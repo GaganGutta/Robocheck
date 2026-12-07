@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 
 from robocheck.checks.base import Check, CheckResult
-from robocheck.checks.image import _energy
+from robocheck.checks.motion import window_means
 from robocheck.data.episode import Episode
 
 
@@ -82,15 +82,16 @@ class TimingCheck(Check):
         details.update(video_missing=video_missing, count_mismatch=count_mismatch)
 
         sync_excess = 0.0
-        speed_cache: dict[int, np.ndarray] = {}
+        win = max(1, int(round(float(self.cfg.get("sync_window_s", 0.1)) * fps)))
+        n_win = int(np.ceil(len(ts) / win))
+        speed = window_means(self.ctx.norm.step_speed(ep, "states"), np.arange(len(ts)), n_win, win)
+        step_s = win / fps
         for cam, fr in ep.frames.items():
-            if len(fr.gray) < 10:
+            if len(fr.stat_diff) < 10 * win:
                 continue
-            step_s = float(np.median(np.diff(fr.frame_idx))) / fps
-            key = id(fr.frame_idx)
-            if key not in speed_cache:
-                speed_cache[key] = self.ctx.norm.interval_speed(ep, fr.frame_idx, "states")
-            lag, c = best_lag(speed_cache[key], _energy(ep, cam), int(round(max_lag_s / step_s)))
+            motion = window_means(fr.stat_diff, fr.stat_idx, n_win, win)
+            ok = np.isfinite(speed) & np.isfinite(motion)
+            lag, c = best_lag(speed[ok], motion[ok], int(round(max_lag_s / step_s)))
             lag_s = abs(lag) * step_s
             details[f"lag_s_{cam}"] = round(lag_s, 3)
             if c >= min_corr:

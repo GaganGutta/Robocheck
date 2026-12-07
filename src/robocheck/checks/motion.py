@@ -7,17 +7,19 @@ from typing import Any
 import numpy as np
 
 from robocheck.checks.base import Check, CheckResult
-from robocheck.checks.image import _energy
 from robocheck.checks.signals import is_wrist, memo
 from robocheck.data.episode import Episode
 
 
-def common_frame_idx(ep: Episode) -> np.ndarray:
-    """Native frame indices cached for every camera."""
-    idx = None
-    for fr in ep.frames.values():
-        idx = fr.frame_idx if idx is None else np.intersect1d(idx, fr.frame_idx)
-    return np.zeros(0, np.int64) if idx is None else idx
+def window_means(x: np.ndarray, idx: np.ndarray, n_windows: int, win: int) -> np.ndarray:
+    """Mean of x over consecutive windows of `win` native frames (NaN for empty windows)."""
+    if n_windows == 0:
+        return np.zeros(0)
+    bins = np.clip(np.asarray(idx) // win, 0, n_windows - 1)
+    sums = np.bincount(bins, weights=np.asarray(x, np.float64), minlength=n_windows)
+    counts = np.bincount(bins, minlength=n_windows)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(counts > 0, sums / np.maximum(counts, 1), np.nan)
 
 
 def rescale(x: np.ndarray, floor: float, ref: float) -> np.ndarray:
@@ -27,32 +29,30 @@ def rescale(x: np.ndarray, floor: float, ref: float) -> np.ndarray:
 
 def floor_and_ref(x: np.ndarray) -> tuple[float, float]:
     """Noise floor (5th percentile) and typical level (median) of a motion signal."""
+    x = x[np.isfinite(x)]
     if x.size == 0:
         return 0.0, 1.0
     return float(np.percentile(x, 5)), float(np.median(x))
 
 
-def image_motion(ep: Episode, idx: np.ndarray, refs: dict[str, tuple[float, float]]) -> np.ndarray:
-    """Mean over cameras of rescaled motion energy (0 = that camera's noise floor,
-    1 = its typical level)."""
-    parts = []
-    for cam, fr in ep.frames.items():
-        if len(fr.gray) < 2 or cam not in refs:
-            continue
-        e = _energy(ep, cam)
-        pos = np.searchsorted(fr.frame_idx, idx)
-        pos = np.clip(pos, 0, len(e) - 1)
-        parts.append(rescale(e[pos], *refs[cam]))
-    return np.mean(parts, axis=0) if parts else np.zeros(len(idx))
+def action_step_motion(ep: Episode, check: Check) -> np.ndarray:
+    """Per-step commanded motion: speed of position targets, or size of velocity commands."""
+    if check.cfg.get("action_kind", "position") == "velocity":
+        x = np.nan_to_num(ep.actions.astype(np.float64))
+        s = check.ctx.norm.action_scale
+        x = x / (s if s.size == x.shape[1] else 1.0)
+        return np.linalg.norm(x, axis=1)
+    return check.ctx.norm.step_speed(ep, "actions")
 
 
 class MotionMismatchCheck(Check):
     """The commanded actions and the images disagree about whether anything is moving.
 
-    For each interval between cached frames we compare action motion and image motion, each
-    rescaled so 0 is its noise floor and 1 its typical level on clean tuning data. An interval
-    is a mismatch when one is high (> `high`) while the other is near its floor (< `low`).
-    Score: fraction of mismatched intervals.
+    The episode is cut into windows of `window_s`. In each window, action motion (mean
+    commanded speed) and image motion (mean per-frame difference, every frame, averaged over
+    cameras) are rescaled so 0 is the noise floor and 1 the typical level on clean tuning data.
+    A window is a mismatch when one is high (> `high`) while the other is near its floor
+    (< `low`). Score: fraction of mismatched windows.
     """
 
     name = "motion_mismatch"
@@ -64,20 +64,25 @@ class MotionMismatchCheck(Check):
         self.action_ref: tuple[float, float] = (0.0, 1.0)
         self.image_ref: dict[str, tuple[float, float]] = {}
 
-    def action_motion(self, ep: Episode, idx: np.ndarray) -> np.ndarray:
-        if self.cfg.get("action_kind", "position") == "velocity":
-            x = np.nan_to_num(ep.actions.astype(np.float64))
-            s = self.ctx.norm.action_scale
-            x = x / (s if s.size == x.shape[1] else 1.0)
-            return np.linalg.norm(x[np.clip(idx, 0, len(x) - 1)], axis=1)
-        return self.ctx.norm.interval_speed(ep, idx, "actions")
+    def _win(self, ep: Episode) -> tuple[int, int]:
+        win = max(1, int(round(float(self.cfg.get("window_s", 0.2)) * ep.fps)))
+        return win, int(np.ceil(ep.length / win))
+
+    def signals(self, ep: Episode) -> tuple[np.ndarray, dict[str, np.ndarray]]:
+        win, n = self._win(ep)
+        a = window_means(action_step_motion(ep, self), np.arange(ep.length), n, win)
+        e = {
+            cam: window_means(fr.stat_diff, fr.stat_idx, n, win)
+            for cam, fr in ep.frames.items()
+            if len(fr.stat_diff) > 1
+        }
+        return a, e
 
     def fit_observe(self, ep: Episode) -> None:
-        idx = common_frame_idx(ep)
-        self._a.append(self.action_motion(ep, idx))
-        for cam in ep.frames:
-            if len(ep.frames[cam].gray) > 1:
-                self._e.setdefault(cam, []).append(_energy(ep, cam))
+        a, e = self.signals(ep)
+        self._a.append(a)
+        for cam, x in e.items():
+            self._e.setdefault(cam, []).append(x)
 
     def fit_end(self) -> None:
         a = np.concatenate(self._a) if self._a else np.ones(1)
@@ -88,28 +93,33 @@ class MotionMismatchCheck(Check):
         return {"action_ref": self.action_ref, "image_ref": self.image_ref}
 
     def run(self, ep: Episode) -> CheckResult:
-        idx = common_frame_idx(ep)
-        if len(idx) < 3:
-            return self.not_applicable("too few cached frames")
+        a_raw, e_raw = self.signals(ep)
+        if len(a_raw) < 3 or not e_raw:
+            return self.not_applicable("episode too short")
         hi = float(self.cfg.get("high", 1.0))
         lo = float(self.cfg.get("low", 0.1))
-        a = rescale(self.action_motion(ep, idx), *self.action_ref)
-        e = image_motion(ep, idx, self.image_ref)
-        robot_still_image_moves = (a < lo) & (e > hi)
-        robot_moves_image_still = (a > hi) & (e < lo)
+        a = rescale(a_raw, *self.action_ref)
+        parts = [rescale(x, *self.image_ref[c]) for c, x in e_raw.items() if c in self.image_ref]
+        e = np.nanmean(parts, axis=0) if parts else np.zeros(len(a))
+        valid = np.isfinite(a) & np.isfinite(e)
+        robot_still_image_moves = valid & (a < lo) & (e > hi)
+        robot_moves_image_still = valid & (a > hi) & (e < lo)
         mismatch = robot_still_image_moves | robot_moves_image_still
-        mismatch[0] = False
+        n = max(int(valid.sum()), 1)
         with np.errstate(invalid="ignore"):
-            corr = np.corrcoef(np.argsort(np.argsort(a)), np.argsort(np.argsort(e)))[0, 1]
+            ra = np.argsort(np.argsort(a[valid]))
+            rb = np.argsort(np.argsort(e[valid]))
+            corr = np.corrcoef(ra, rb)[0, 1] if valid.sum() > 2 else np.nan
+        win, _ = self._win(ep)
         details = {
-            "frac_action_still_image_moving": round(float(robot_still_image_moves.mean()), 4),
-            "frac_action_moving_image_still": round(float(robot_moves_image_still.mean()), 4),
+            "frac_action_still_image_moving": round(float(robot_still_image_moves.sum() / n), 4),
+            "frac_action_moving_image_still": round(float(robot_moves_image_still.sum() / n), 4),
             "spearman_action_image": round(float(corr), 3) if np.isfinite(corr) else None,
         }
         return self.result(
-            float(mismatch.mean()),
+            float(mismatch.sum() / n),
             frame_flags={"robot": mismatch},
-            frame_index={"robot": idx},
+            frame_index={"robot": np.arange(len(mismatch)) * win},
             details=details,
         )
 

@@ -31,11 +31,15 @@ datasets:
     disabled_checks: [camera_drift]
 
 cache:
-  target_fps: 10           # cached frames per second (stride = floor(fps / target_fps))
-  width: 160               # cached gray frame width; height keeps the source aspect ratio
+  # Every frame is decoded once. Per-frame stats (mean, std, difference to the previous frame,
+  # Laplacian variance) are kept for every frame; low resolution frames only every stride.
+  stats_width: 0           # resolution for per-frame stats; 0 = native
+  blur_sigmas_native_px: [1.5, 3.0, 6.0]  # Laplacian variance is also stored after these blurs,
+                                          # so injected blur is exact; must cover faults.blur
+  target_fps: 10           # low resolution frames per second (stride = floor(fps / target_fps))
+  width: 160               # low resolution frame width; height keeps the source aspect ratio
   thumbs_per_episode: 8    # evenly spaced color thumbnails per camera, used for embeddings
   thumb_width: 128
-  keyframes_only: false    # decode keyframes only (faster when videos use a short GOP)
   workers: 0               # decode processes; 0 means os.cpu_count()
   threads_per_worker: 2    # decoder threads inside each process
 
@@ -43,24 +47,26 @@ cache:
 # episode when score > threshold. Thresholds below are starting values; `robocheck run` tunes
 # them on the tuning split and reports results on the held-out split.
 checks:
-  blank:                   # 1. black or blank frames. score: worst-camera fraction of blank frames
+  blank:                   # 1. black or blank frames, every frame. score: worst-camera blank fraction
     dark_mean_max: 0.08    # mean gray level (0..1) below which a low-variance frame is black
     dark_std_max: 0.04
     uniform_std_max: 0.012 # any frame with less spread than this is blank
     threshold: 0.0
 
-  frozen:                  # 2. frozen frames while the robot moves. score: longest stretch, s
+  frozen:                  # 2. frozen frames while the robot moves, every frame. score: longest, s
     diff_max: 0.002        # mean |frame difference| (0..1) below which two frames are identical
     moving_speed_rel: 0.5  # robot counts as moving above this fraction of typical joint speed
+    speed_smooth_s: 0.1    # joint speed is averaged over this window before comparing
     threshold: 0.3
 
-  blur:                    # 3. Laplacian variance vs per-camera baseline. score: blurry fraction
+  blur:                    # 3. Laplacian variance vs per-camera baseline, every frame. score: blurry fraction
     z_max: 3.0             # robust z below -z_max marks a frame blurry
     per_task: false        # baseline per camera (true: per camera and task)
-    min_baseline_frames: 200
+    min_baseline_frames: 500
     threshold: 0.1
 
-  motion_mismatch:         # 4. actions vs image motion. score: fraction of mismatched intervals
+  motion_mismatch:         # 4. actions vs image motion. score: fraction of mismatched windows
+    window_s: 0.2          # actions and frame differences are averaged over windows this long
     high: 1.0              # 1.0 = typical motion level on clean tuning data
     low: 0.1               # 0.0 = noise floor
     action_kind: position  # position: actions are joint targets; velocity: actions are speeds
@@ -69,6 +75,7 @@ checks:
   timing:                  # 5. gaps, frame count mismatch, fps drift, sync. score: seconds
     gap_factor: 1.5        # a step longer than gap_factor / fps is a gap
     max_lag_s: 2.0         # search range for camera vs robot lag
+    sync_window_s: 0.1     # lag resolution: joint speed and frame difference averaged per window
     sync_tolerance_s: 0.25 # lag up to this is normal
     sync_min_corr: 0.2     # ignore lag estimates with weaker correlation than this
     threshold: 0.05
