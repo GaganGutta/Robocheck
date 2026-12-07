@@ -44,7 +44,8 @@ datasets:
 cache:
   # Every frame is decoded once. Per-frame stats (mean, std, difference to the previous frame,
   # Laplacian variance) are kept for every frame; low resolution frames only every stride.
-  stats_width: 0           # resolution for per-frame stats; 0 = native
+  stats_width: 320         # width for per-frame stats (0 = native); 320 keeps the full run near
+                           # 30 min on a laptop CPU, see reports/bench (half resolution for ALOHA)
   blur_sigmas_native_px: [1.5, 3.0, 6.0]  # Laplacian variance is also stored after these blurs,
                                           # so injected blur is exact; must cover faults.blur
   target_fps: 10           # low resolution frames per second (stride = floor(fps / target_fps))
