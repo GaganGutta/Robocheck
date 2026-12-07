@@ -175,3 +175,17 @@ def test_prepare_unwraps_angle_channels():
     out = prepare(ep, {"unwrap_state": ["shoulder"]})
     assert np.allclose(out.states[:, 1], angle, atol=1e-5)
     assert np.abs(np.diff(out.states[:, 1])).max() < 0.1
+
+
+def test_split_pools_tasks_with_few_episodes():
+    import pandas as pd
+
+    from robocheck.pipeline import split_episodes
+
+    # 200 episodes with one task each (like DROID) and one task with 40 episodes
+    tasks = [f"t{i}" for i in range(200)] + ["big"] * 40
+    table = pd.DataFrame({"task": tasks}, index=[f"ep{i}" for i in range(len(tasks))])
+    split = split_episodes(table, seed=0, tune_fraction=0.5, min_task_stratum=4)
+    assert split.equals(split_episodes(table, seed=0, tune_fraction=0.5, min_task_stratum=4))
+    assert (split[table["task"] == "big"] == "tune").sum() == 20
+    assert 85 <= (split[table["task"] != "big"] == "tune").sum() <= 115

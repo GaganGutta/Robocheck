@@ -53,13 +53,22 @@ def episode_table(cache_root: Path, dataset: str) -> pd.DataFrame:
     return pd.DataFrame(rows).sort_values("uid").reset_index(drop=True)
 
 
-def split_episodes(table: pd.DataFrame, seed: int, tune_fraction: float = 0.5) -> pd.Series:
-    """Assign each episode to 'tune' or 'heldout', stratified by task, reproducibly."""
+def split_episodes(
+    table: pd.DataFrame, seed: int, tune_fraction: float = 0.5, min_task_stratum: int = 4
+) -> pd.Series:
+    """Assign each episode to 'tune' or 'heldout', stratified by task, reproducibly.
+
+    Tasks with fewer than `min_task_stratum` episodes are pooled into one stratum, so datasets
+    where most tasks have a single episode (DROID) still split close to `tune_fraction`.
+    """
+    counts = table["task"].map(table["task"].value_counts())
+    strata = table["task"].where(counts >= min_task_stratum, "__small_tasks__")
     split = pd.Series("heldout", index=table.index)
-    for task, grp in table.groupby("task", sort=True):
-        rng = np.random.default_rng([seed, zlib.crc32(str(task).encode())])
+    for stratum, grp in table.groupby(strata, sort=True):
+        rng = np.random.default_rng([seed, zlib.crc32(str(stratum).encode())])
         order = grp.index.to_numpy()[rng.permutation(len(grp))]
-        n_tune = int(round(tune_fraction * len(grp)))
+        exact = tune_fraction * len(grp)
+        n_tune = int(exact) + int(rng.random() < exact - int(exact))
         split.loc[order[:n_tune]] = "tune"
     return split
 
@@ -349,7 +358,12 @@ def run_pipeline(
 
     t = time.perf_counter()
     table = episode_table(cfg.cache_root, spec.name)
-    table["split"] = split_episodes(table, seed, float(eval_cfg.get("tune_fraction", 0.5)))
+    table["split"] = split_episodes(
+        table,
+        seed,
+        float(eval_cfg.get("tune_fraction", 0.5)),
+        int(eval_cfg.get("min_task_stratum", 4)),
+    )
     table["length_bin"] = length_bins(table)
     log(
         f"{len(table)} episodes: {int((table['split'] == 'tune').sum())} tune, "
