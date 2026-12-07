@@ -12,6 +12,18 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 
+CI_LEVEL = 0.95  # set from checks.yaml (eval.ci_level) by the report builder
+
+
+def set_ci_level(level: float) -> None:
+    global CI_LEVEL
+    CI_LEVEL = float(level)
+
+
+def _quantiles(alpha: float | None) -> tuple[float, float]:
+    a = (1.0 - CI_LEVEL) if alpha is None else alpha
+    return 100 * a / 2, 100 * (1 - a / 2)
+
 
 @dataclass(frozen=True)
 class Interval:
@@ -94,7 +106,7 @@ def prf_with_ci(
     groups: np.ndarray | None = None,
     n_resamples: int = 2000,
     seed: int = 0,
-    alpha: float = 0.05,
+    alpha: float | None = None,
 ) -> dict[str, Interval]:
     """Precision, recall, F1 and FPR with percentile bootstrap intervals.
 
@@ -117,7 +129,7 @@ def prf_with_ci(
     wb = gc[:, inv] * w  # (B, rows)
     point = prf_from_counts(*confusion(y, yhat, w))
     boot = prf_from_counts(*confusion(y, yhat, wb))
-    q = (100 * alpha / 2, 100 * (1 - alpha / 2))
+    q = _quantiles(alpha)
     out = {}
     for k in ("precision", "recall", "f1", "fpr"):
         b = boot[k][np.isfinite(boot[k])]
@@ -139,14 +151,16 @@ def cohen_kappa(a, b, weights: np.ndarray | None = None) -> float:
     return float((po - pe) / (1 - pe)) if pe < 1 else float("nan")
 
 
-def kappa_with_ci(a, b, *, n_resamples: int = 2000, seed: int = 0, alpha: float = 0.05) -> Interval:
+def kappa_with_ci(
+    a, b, *, n_resamples: int = 2000, seed: int = 0, alpha: float | None = None
+) -> Interval:
     a = np.asarray(a)
     b = np.asarray(b)
     rng = np.random.default_rng(seed)
     counts = resample_counts(len(a), n_resamples, rng)
     vals = np.array([cohen_kappa(a, b, c) for c in counts])
     vals = vals[np.isfinite(vals)]
-    q = (100 * alpha / 2, 100 * (1 - alpha / 2))
+    q = _quantiles(alpha)
     lo, hi = np.percentile(vals, q) if vals.size else (np.nan, np.nan)
     return Interval(cohen_kappa(a, b), float(lo), float(hi), len(a))
 
@@ -159,6 +173,6 @@ def mean_with_ci(
     w = np.ones(len(x)) if weights is None else np.asarray(weights, float)
     counts = resample_counts(len(x), n_resamples, np.random.default_rng(seed)) * w
     vals = _ratio((counts * x).sum(axis=1), counts.sum(axis=1))
-    lo, hi = np.nanpercentile(vals, (2.5, 97.5)) if len(x) else (np.nan, np.nan)
+    lo, hi = np.nanpercentile(vals, _quantiles(None)) if len(x) else (np.nan, np.nan)
     point = float((w * x).sum() / w.sum()) if len(x) else float("nan")
     return Interval(point, float(lo), float(hi), len(x))

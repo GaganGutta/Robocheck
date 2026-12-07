@@ -185,6 +185,7 @@ eval:
   seed: 0
   tune_fraction: 0.5        # episodes split 50/50 into tune and held-out, stratified by task
   bootstrap_resamples: 2000 # resamples of whole episodes, never frames
+  ci_level: 0.95            # percentile bootstrap interval level
   threshold_rule: clean_fpr # clean_fpr: flag at most target_fpr of real tune episodes; or max_f1
   target_fpr: 0.02
   slice_min_n: 8            # smallest slice reported in the breakdown

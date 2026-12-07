@@ -18,6 +18,7 @@ from robocheck.data.episode import Episode, load_episode
 from robocheck.eval import evaluate as ev
 from robocheck.eval.labels import evaluate_labels
 from robocheck.eval.reference import evaluate_reference, read_reference
+from robocheck.eval.stats import set_ci_level
 from robocheck.faults.inject import STRENGTHS, inject
 from robocheck.labeling.sample import read_labels
 from robocheck.pipeline import prepare
@@ -56,6 +57,7 @@ def evaluate_all(out: dict[str, Any], cfg: Config, spec: DatasetSpec) -> dict[st
     ecfg = cfg.section("eval", spec)
     n_boot = int(ecfg.get("bootstrap_resamples", 2000))
     seed = int(ecfg.get("seed", 0))
+    set_ci_level(float(ecfg.get("ci_level", 0.95)))
     results: pd.DataFrame = out["results"]
     table: pd.DataFrame = out["table"]
     checks: list[str] = out["checks"]
@@ -73,6 +75,7 @@ def evaluate_all(out: dict[str, Any], cfg: Config, spec: DatasetSpec) -> dict[st
         "tasks": table.groupby("task").size().to_dict(),
         "thresholds": out["thresholds"],
         "bootstrap_resamples": n_boot,
+        "ci_level": float(ecfg.get("ci_level", 0.95)),
     }
     if has_syn:
         res["synthetic"] = ev.synthetic_metrics(results, checks, n_boot, seed)
