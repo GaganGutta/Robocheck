@@ -41,7 +41,7 @@ cache:
   thumbs_per_episode: 8    # evenly spaced color thumbnails per camera, used for embeddings
   thumb_width: 128
   workers: 0               # decode processes; 0 means os.cpu_count()
-  threads_per_worker: 2    # decoder threads inside each process
+  threads_per_worker: 1    # decoder threads inside each process (one process per core)
 
 # Each check computes a continuous score per episode (higher = more suspicious) and flags the
 # episode when score > threshold. Thresholds below are starting values; `robocheck run` tunes

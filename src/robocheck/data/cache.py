@@ -41,7 +41,7 @@ class CacheParams:
     thumb_width: int = 128
     stats_width: int = 0  # 0 = native resolution
     blur_sigmas_native_px: tuple[float, ...] = (1.5, 3.0, 6.0)
-    threads_per_worker: int = 2
+    threads_per_worker: int = 1
     segments_per_job: int = 8
 
     @classmethod
@@ -279,6 +279,12 @@ def write_robot_cache(
     return n
 
 
+def single_threaded_worker() -> None:
+    """Each worker process does its own work on one core. OpenCV otherwise starts a thread per
+    core inside every worker, and with one worker per core the threads fight each other."""
+    cv2.setNumThreads(1)
+
+
 def run_jobs(
     jobs: list[DecodeJob],
     params: CacheParams,
@@ -294,7 +300,9 @@ def run_jobs(
                 progress(i + 1, len(jobs), s)
         return stats
     with ProcessPoolExecutor(
-        max_workers=workers, mp_context=multiprocessing.get_context("spawn")
+        max_workers=workers,
+        mp_context=multiprocessing.get_context("spawn"),
+        initializer=single_threaded_worker,
     ) as pool:
         futures = [pool.submit(decode_job, job, params) for job in jobs]
         for i, fut in enumerate(as_completed(futures)):

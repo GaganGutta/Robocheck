@@ -131,6 +131,9 @@ _WORKER: dict[str, Any] = {}
 
 
 def _init_worker(checks: list[Check], faults_cfg: dict[str, Any], torch_threads: int) -> None:
+    import cv2
+
+    cv2.setNumThreads(1 if torch_threads == 1 else 0)
     try:
         import torch
 
