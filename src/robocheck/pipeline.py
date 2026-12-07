@@ -234,6 +234,7 @@ def run_all(
     rows: list[dict[str, Any]] = []
     records: list[dict[str, Any]] = []
     t0 = time.perf_counter()
+    busy = 0.0  # summed per-episode processing time across workers
     pool = None
     if workers <= 1:
         _init_worker(checks, faults_cfg, torch_threads=os.cpu_count() or 1)
@@ -247,7 +248,8 @@ def run_all(
         )
         results = pool.map(_process, tasks, chunksize=1)
     try:
-        for i, (r, rec, _) in enumerate(results):
+        for i, (r, rec, dt) in enumerate(results):
+            busy += dt
             rows += r
             records += rec
             if (i + 1) % 25 == 0:
@@ -261,6 +263,7 @@ def run_all(
     for col in ("fault", "strength", "target", "fault_camera", "fault_channel"):
         if col not in df:
             df[col] = None
+    df.attrs["busy_s"] = busy
     return df, records
 
 
@@ -332,6 +335,9 @@ def run_pipeline(
     plan = plan_injections(table, faults_cfg, log) if inject_faults else {}
     results, records = run_all(checks, table, plan, faults_cfg, workers, log)
     timings["checks_s"] = time.perf_counter() - t
+    timings["checks_busy_s"] = float(results.attrs.get("busy_s", 0.0))
+    timings["n_checked_real"] = float(len(table))
+    timings["n_checked_injected"] = float(sum(len(v) for v in plan.values()))
 
     info = table.set_index("uid")[["split", "task", "repo_id", "duration_s", "length_bin"]]
     results = results.join(info, on="base_uid")
