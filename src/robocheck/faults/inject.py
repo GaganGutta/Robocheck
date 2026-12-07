@@ -5,10 +5,10 @@ under `faults`. Locations are drawn from a generator seeded by (seed, fault, str
 episode uid), so a run is reproducible whatever order episodes are processed in, and every
 injection returns a log record describing exactly what was changed.
 
-Durations are in seconds of native video. Image faults are applied to the cached frames that
-fall inside the faulty span, so a span shorter than the cache stride may touch no cached frame
-at all. That is logged (`cached_frames_affected`) and still counts as a fault: a pipeline
-that subsamples frames really would miss it.
+Durations are in seconds of native video. Image faults edit the full-rate per-frame stats that
+the blank, frozen and blur checks read (one entry per decoded frame), and also the subsampled
+low resolution frames and thumbnails, so every check sees a consistent faulty episode. How each
+stat is edited is documented on the helper that does it.
 """
 
 from __future__ import annotations
@@ -23,6 +23,7 @@ import numpy as np
 
 from robocheck.checks.signals import is_wrist
 from robocheck.data.episode import CameraFrames, Episode
+from robocheck.data.framestats import frame_stats
 
 STRENGTHS = ("mild", "medium", "severe")
 FaultFn = Callable[[Episode, dict[str, Any], np.random.Generator], dict[str, Any]]
@@ -69,47 +70,131 @@ def _cache_scale(ep: Episode, cam: str) -> float:
 # ---------------------------------------------------------------- image faults
 
 
+def _stat_mask(fr: CameraFrames, s: int, e: int) -> np.ndarray:
+    return (fr.stat_idx >= s) & (fr.stat_idx < e)
+
+
+def black_stats(
+    fr: CameraFrames,
+    s: int,
+    e: int,
+    level: int,
+    rng: np.random.Generator,
+    sigmas_px: tuple[float, ...],
+) -> int:
+    """Turn native frames [s, e) of one camera black (uniform noise in [0, level]).
+
+    The per-frame stats of the black frames are computed from real noise frames at the stats
+    resolution. The difference into and out of the burst is approximated as the neighbour's mean
+    minus the black mean, which is exact whenever the neighbour's pixels are all brighter than
+    `level`.
+    """
+    m = np.flatnonzero(_stat_mask(fr, s, e))
+    if not len(m):
+        return 0
+    h, w = fr.stats_hw
+    prev = None
+    for i in m:
+        g = rng.integers(0, level + 1, size=(h, w), dtype=np.uint8)
+        mean, std, diff, lap, lb = frame_stats(g, prev, sigmas_px)
+        fr.stat_mean[i], fr.stat_std[i], fr.stat_lap[i] = mean, std, lap
+        fr.stat_lap_blur[i] = lb
+        if prev is not None:
+            fr.stat_diff[i] = diff
+        prev = g
+    black_mean = level / 2 / 255.0
+    first, last = m[0], m[-1]
+    if first > 0:
+        fr.stat_diff[first] = max(fr.stat_mean[first - 1] - black_mean, 0.0)
+    if last + 1 < len(fr.stat_diff):
+        fr.stat_diff[last + 1] = max(fr.stat_mean[last + 1] - black_mean, 0.0)
+    return len(m)
+
+
+def _stats_sigmas(ep: Episode, cam: str) -> tuple[float, ...]:
+    """The cache's blur sigmas converted from native pixels to stats pixels."""
+    fr = ep.frames[cam]
+    native = ep.meta.get("frame_shapes", {}).get(cam)
+    scale = fr.stats_hw[1] / native[1] if native else 1.0
+    return tuple(sg * scale for sg in fr.blur_sigmas)
+
+
+def freeze_stats(fr: CameraFrames, s: int, e: int) -> int:
+    """Native frames [s, e) repeat frame s-1.
+
+    Inside the freeze every stat equals the held frame's and the frame difference is zero.
+    The difference at the first frame after the freeze is set to the summed original differences
+    across the span (an upper bound on the true jump, by the triangle inequality), capped at 1.
+    """
+    m = np.flatnonzero(_stat_mask(fr, s, e))
+    if not len(m) or m[0] == 0:
+        return 0
+    hold = m[0] - 1
+    for f in ("stat_mean", "stat_std", "stat_lap", "stat_lap_blur"):
+        arr = getattr(fr, f)
+        arr[m] = arr[hold]
+    jump = float(fr.stat_diff[m].sum())
+    fr.stat_diff[m] = 0.0
+    if m[-1] + 1 < len(fr.stat_diff):
+        fr.stat_diff[m[-1] + 1] = min(1.0, jump + float(fr.stat_diff[m[-1] + 1]))
+    return len(m)
+
+
 def black(ep: Episode, p: dict[str, Any], rng: np.random.Generator) -> dict[str, Any]:
     cam = _pick_camera(ep, rng)
     s, e = _span(ep, float(p["duration_s"]), rng)
     fr = ep.frames[cam]
-    m = _cached_mask(fr, s, e)
     level = int(p.get("level", 4))
+    n = black_stats(fr, s, e, level, rng, _stats_sigmas(ep, cam))
+    m = _cached_mask(fr, s, e)
     fr.gray[m] = rng.integers(0, level + 1, size=fr.gray[m].shape, dtype=np.uint8)
     fr.thumbs[_thumb_mask(fr, s, e)] = level
-    return {"camera": cam, "start": s, "end": e, "cached_frames_affected": int(m.sum())}
+    return {"camera": cam, "start": s, "end": e, "frames_affected": n}
 
 
 def frozen(ep: Episode, p: dict[str, Any], rng: np.random.Generator) -> dict[str, Any]:
     cam = _pick_camera(ep, rng)
     s, e = _span(ep, float(p["duration_s"]), rng)
     fr = ep.frames[cam]
+    n = freeze_stats(fr, s, e)
     m = np.flatnonzero(_cached_mask(fr, s, e))
     if len(m):
-        hold = max(m[0] - 1, 0)  # repeat the last good frame before the span
-        fr.gray[m] = fr.gray[hold]
-    return {"camera": cam, "start": s, "end": e, "cached_frames_affected": int(len(m))}
+        fr.gray[m] = fr.gray[max(m[0] - 1, 0)]
+    return {"camera": cam, "start": s, "end": e, "frames_affected": n}
+
+
+def blur_stats(fr: CameraFrames, s: int, e: int, sigma_native: float) -> int:
+    """Frames [s, e) get the Laplacian variance they have after a Gaussian blur of
+    `sigma_native` pixels, which the cache computed on the real frames during decoding.
+
+    Mean, spread and frame difference are left unchanged: a blur barely moves the mean and only
+    slightly lowers the other two, and the checks that read them are not blur detectors.
+    """
+    matches = [k for k, sg in enumerate(fr.blur_sigmas) if abs(sg - sigma_native) < 1e-6]
+    if not matches:
+        raise ValueError(
+            f"blur sigma {sigma_native} is not in cache.blur_sigmas_native_px {fr.blur_sigmas}; "
+            "add it there and rebuild the cache"
+        )
+    m = _stat_mask(fr, s, e)
+    fr.stat_lap[m] = fr.stat_lap_blur[m, matches[0]]
+    return int(m.sum())
 
 
 def blur(ep: Episode, p: dict[str, Any], rng: np.random.Generator) -> dict[str, Any]:
     cam = _pick_camera(ep, rng)
     s, e = _span(ep, float(p["fraction"]) * ep.duration_s, rng)
     fr = ep.frames[cam]
-    sigma = float(p["sigma_native_px"]) * _cache_scale(ep, cam)
-    m = np.flatnonzero(_cached_mask(fr, s, e))
-    for i in m:
-        fr.gray[i] = cv2.GaussianBlur(fr.gray[i], (0, 0), sigma)
+    sigma = float(p["sigma_native_px"])
+    n = blur_stats(fr, s, e, sigma)
+    cache_sigma = sigma * _cache_scale(ep, cam)
+    for i in np.flatnonzero(_cached_mask(fr, s, e)):
+        fr.gray[i] = cv2.GaussianBlur(fr.gray[i], (0, 0), cache_sigma)
     native_w = fr.gray.shape[2] / _cache_scale(ep, cam)
-    tsigma = float(p["sigma_native_px"]) * fr.thumbs.shape[2] / native_w
+    tsigma = sigma * fr.thumbs.shape[2] / native_w
     for i in np.flatnonzero(_thumb_mask(fr, s, e)):
         fr.thumbs[i] = cv2.GaussianBlur(fr.thumbs[i], (0, 0), tsigma)
-    return {
-        "camera": cam,
-        "start": s,
-        "end": e,
-        "sigma_cache_px": round(sigma, 3),
-        "cached_frames_affected": int(len(m)),
-    }
+    return {"camera": cam, "start": s, "end": e, "frames_affected": n}
 
 
 def _affine(img: np.ndarray, tx: float, ty: float, deg: float, zoom: float) -> np.ndarray:
@@ -161,14 +246,21 @@ def camera_swap(ep: Episode, p: dict[str, Any], rng: np.random.Generator) -> dic
 
 
 def camera_desync(ep: Episode, p: dict[str, Any], rng: np.random.Generator) -> dict[str, Any]:
-    """One camera's frames arrive late by a fixed offset."""
+    """One camera's frames arrive late by a fixed offset: frame i shows what frame i-k showed."""
     cam = _pick_camera(ep, rng)
     fr = ep.frames[cam]
+    k = int(round(float(p["offset_s"]) * ep.fps))
+    n = len(fr.stat_idx)
+    if 0 < k < n:
+        for f in ("stat_mean", "stat_std", "stat_diff", "stat_lap", "stat_lap_blur"):
+            arr = getattr(fr, f)
+            arr[:] = np.concatenate([np.repeat(arr[:1], k, axis=0), arr[:-k]])
+        fr.stat_diff[:k] = 0.0  # the held first frame does not change
     step = float(np.median(np.diff(fr.frame_idx))) if len(fr.frame_idx) > 1 else 1.0
-    k = int(round(float(p["offset_s"]) * ep.fps / step))
-    if 0 < k < len(fr.gray):
-        fr.gray[:] = np.concatenate([np.repeat(fr.gray[:1], k, axis=0), fr.gray[:-k]])
-    return {"camera": cam, "offset_cached_frames": k}
+    kc = int(round(k / step))
+    if 0 < kc < len(fr.gray):
+        fr.gray[:] = np.concatenate([np.repeat(fr.gray[:1], kc, axis=0), fr.gray[:-kc]])
+    return {"camera": cam, "offset_frames": k}
 
 
 # ---------------------------------------------------------------- robot data faults
@@ -220,6 +312,7 @@ def truncation(ep: Episode, p: dict[str, Any], rng: np.random.Generator) -> dict
         tm = fr.thumb_idx < n
         fr.thumbs, fr.thumb_idx = fr.thumbs[tm], fr.thumb_idx[tm]
         fr.pts = fr.pts[fr.pts < n / ep.fps - 0.25 / ep.fps]
+        fr.select_stats(fr.stat_idx < n)
     return {"kept_frames": n}
 
 

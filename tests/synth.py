@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 import numpy as np
 
 from robocheck.checks.base import FitContext
 from robocheck.checks.drift import pixel_embedder  # noqa: F401 - re-exported for tests
 from robocheck.checks.signals import RobotNorm
 from robocheck.data.episode import CameraFrames, Episode
+from robocheck.data.framestats import stats_for_frames
 
 H, W = 48, 64
+BLUR_SIGMAS = (1.5, 3.0, 6.0)  # native pixels, as in checks.yaml
 
 
 def _background(seed: int) -> np.ndarray:
@@ -18,7 +22,13 @@ def _background(seed: int) -> np.ndarray:
     return np.kron(base, np.ones((4, 4), np.float32))
 
 
-def make_episode(
+def make_episode(**kwargs) -> Episode:
+    """Cached builder; returns a fresh copy so tests can modify it."""
+    return _make_episode(**kwargs).copy()
+
+
+@lru_cache(maxsize=256)
+def _make_episode(
     seed: int = 0,
     length: int = 400,
     fps: float = 50.0,
@@ -44,14 +54,15 @@ def make_episode(
     frames = {}
     for ci, cam in enumerate(cams):
         bg = _background(100 + ci)
-        gray = np.empty((len(idx), H, W), np.uint8)
-        for k, i in enumerate(idx):
+        full = np.empty((length, H, W), np.uint8)
+        for i in range(length):
             img = bg.copy()
             x = int((W - 12) * (0.5 + 0.45 * states[i, 0]))
             y = int((H - 12) * (0.5 + 0.4 * states[i, 1]))
             img[y : y + 12, x : x + 12] = 250
             img += rng.normal(0, 2.0, img.shape)
-            gray[k] = np.clip(img, 0, 255).astype(np.uint8)
+            full[i] = np.clip(img, 0, 255).astype(np.uint8)
+        gray = full[idx]
         thumb_pos = np.linspace(0, len(idx) - 1, 4).round().astype(int)
         thumbs = np.repeat(gray[thumb_pos][..., None], 3, axis=-1)
         frames[cam] = CameraFrames(
@@ -60,6 +71,9 @@ def make_episode(
             pts=t.copy(),
             thumbs=thumbs,
             thumb_idx=idx[thumb_pos].astype(np.int64),
+            **stats_for_frames(full, BLUR_SIGMAS),
+            blur_sigmas=BLUR_SIGMAS,
+            stats_hw=(H, W),
         )
     names = ("waist", "shoulder", "gripper")
     return Episode(

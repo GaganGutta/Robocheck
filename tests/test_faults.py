@@ -64,14 +64,32 @@ def test_severe_faults_are_caught_by_their_target_check(fault, checks):
     assert hits >= 5, f"{fault}: severe fault raised the target score in only {hits}/6 episodes"
 
 
-def test_mild_black_can_miss_every_cached_frame():
+def test_mild_black_hits_every_frame_of_the_burst():
     ep = make_episode(seed=3, cams=CAMS, length=500)
-    counts = []
-    for seed in range(20):
-        _, rec = inject(ep, "black", "mild", FAULT_CFG["black"]["mild"], seed=seed)
-        counts.append(rec["cached_frames_affected"])
-    # 3 native frames against a stride of 5: sometimes visible in the cache, sometimes not
-    assert 0 in counts and max(counts) >= 1
+    for seed in range(10):
+        bad, rec = inject(ep, "black", "mild", FAULT_CFG["black"]["mild"], seed=seed)
+        fr = bad.frames[rec["camera"]]
+        span = slice(rec["start"], rec["end"])
+        assert rec["frames_affected"] == rec["end"] - rec["start"] == 3
+        assert (fr.stat_mean[span] < 0.02).all() and (fr.stat_std[span] < 0.02).all()
+
+
+def test_blur_uses_the_precomputed_sharpness():
+    ep = make_episode(seed=5, cams=CAMS, length=500)
+    bad, rec = inject(ep, "blur", "medium", FAULT_CFG["blur"]["medium"], seed=0)
+    fr, orig = bad.frames[rec["camera"]], ep.frames[rec["camera"]]
+    span = slice(rec["start"], rec["end"])
+    k = list(orig.blur_sigmas).index(FAULT_CFG["blur"]["medium"]["sigma_native_px"])
+    assert np.array_equal(fr.stat_lap[span], orig.stat_lap_blur[span, k])
+    assert np.array_equal(fr.stat_lap[: rec["start"]], orig.stat_lap[: rec["start"]])
+
+
+def test_freeze_zeroes_the_frame_difference():
+    ep = make_episode(seed=6, cams=CAMS, length=500)
+    bad, rec = inject(ep, "frozen", "medium", FAULT_CFG["frozen"]["medium"], seed=0)
+    fr = bad.frames[rec["camera"]]
+    assert (fr.stat_diff[rec["start"] : rec["end"]] == 0).all()
+    assert fr.stat_mean[rec["start"]] == fr.stat_mean[rec["start"] - 1]
 
 
 def test_truncation_shortens_everything():
@@ -81,3 +99,4 @@ def test_truncation_shortens_everything():
     for fr in bad.frames.values():
         assert fr.frame_idx.max() < 250
         assert len(fr.pts) == 250
+        assert len(fr.stat_idx) == 250

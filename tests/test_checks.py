@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import cv2
 import numpy as np
 import pytest
 
@@ -10,6 +9,7 @@ from robocheck.checks.motion import IdleCheck, MotionMismatchCheck
 from robocheck.checks.sensor import SensorCheck
 from robocheck.checks.signals import longest_run, runs
 from robocheck.checks.timing import TimingCheck, best_lag, missing_frames
+from robocheck.faults.inject import black_stats, blur_stats, freeze_stats, inject
 from tests.synth import fit, make_episode, pixel_embedder
 
 
@@ -30,11 +30,11 @@ def test_blank(tune):
     clean = make_episode(seed=20)
     assert check.run(clean).score == 0.0
     bad = clean.copy()
-    bad.frames["cam_high"].gray[10:13] = 3
+    black_stats(bad.frames["cam_high"], 100, 102, 4, np.random.default_rng(0), (1.5, 3.0, 6.0))
     r = check.run(bad)
-    assert r.flag
-    assert r.frame_flags["cam_high"][10:13].all()
-    assert r.score == pytest.approx(3 / len(bad.frames["cam_high"].gray))
+    assert r.flag  # a two-frame burst is seen: every frame is checked
+    assert r.frame_flags["cam_high"][100:102].all()
+    assert r.score == pytest.approx(2 / bad.length)
 
 
 def test_frozen(tune):
@@ -42,13 +42,16 @@ def test_frozen(tune):
     clean = make_episode(seed=21)
     assert check.run(clean).score < 0.3
     bad = clean.copy()
-    g = bad.frames["cam_left_wrist"].gray
-    g[30:45] = g[29]  # 15 cached frames = 1.5 s while the arm moves
+    freeze_stats(bad.frames["cam_left_wrist"], 150, 225)  # 75 frames = 1.5 s while moving
     r = check.run(bad)
-    assert r.flag and r.score == pytest.approx(1.5, abs=0.11)
+    # the arm slows near its turning points, so the flagged stretch is a little shorter
+    assert r.flag and 1.0 <= r.score <= 1.5
+    short = clean.copy()
+    freeze_stats(short.frames["cam_left_wrist"], 150, 153)  # three frames
+    assert check.run(short).details["longest_s_cam_left_wrist"] == pytest.approx(0.06)
     # the same freeze while the robot rests is not flagged
     rest = clean.copy()
-    rest.frames["cam_high"].gray[0:7] = rest.frames["cam_high"].gray[0]
+    freeze_stats(rest.frames["cam_high"], 2, 35)
     assert check.run(rest).score < 0.3
 
 
@@ -58,9 +61,7 @@ def test_blur_uses_per_camera_baseline(tune):
     clean = make_episode(seed=22)
     assert check.run(clean).score < 0.05
     bad = clean.copy()
-    g = bad.frames["cam_high"].gray
-    for i in range(40):
-        g[i] = cv2.GaussianBlur(g[i], (0, 0), 2.0)
+    blur_stats(bad.frames["cam_high"], 0, 200, 3.0)
     r = check.run(bad)
     assert r.flag and r.details["frac_cam_high"] >= 0.45
     assert r.details["frac_cam_left_wrist"] < 0.05
@@ -102,11 +103,9 @@ def test_timing(tune):
     )
     r = check.run(gap)
     assert r.details["data_missing"] == 10 and r.flag
-    desync = clean.copy()
-    g = desync.frames["cam_high"].gray
-    g[:] = np.concatenate([np.repeat(g[:1], 8, axis=0), g[:-8]])  # camera lags 0.8 s
+    desync, rec = inject(clean, "camera_desync", "severe", {"offset_s": 0.8}, seed=0)
     r = check.run(desync)
-    assert r.details["lag_s_cam_high"] >= 0.6 and r.flag
+    assert r.details[f"lag_s_{rec['camera']}"] >= 0.6 and r.flag
 
 
 def test_camera_drift(tune):
