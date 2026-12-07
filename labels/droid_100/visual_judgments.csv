@@ -1,0 +1,39 @@
+code,visual,note
+V01,success,no task text; yellow block lifted and placed into a white box
+V02,failure,no task text; 0.9 s long and nothing moves in either view
+V03,success,orange objects picked from the pullout table and carried to the desk
+V04,unclear,no task text; wooden spoon lifted off the stove and end state unclear
+V05,unclear,no task text; metal object grasped near the sink and end state unclear
+V06,unclear,no task text; gripper works around a cup and a bowl with no clear end state
+V07,success,the bag of chips ends up in the sink
+V08,unclear,no task text; red pepper grasped and set down again and goal unknown
+V09,unclear,no task text; long episode handling cutlery in a tray
+V10,failure,no task text; gripper reaches the green cube but the cube stays on the table and the arm moves on to the bowl
+V11,unclear,no task text; towel lifted off a chair and end state not visible
+V12,unclear,no task text; cups and cans rearranged and one can ends on its side
+V13,success,no task text; plastic bag picked up and moved across the table
+V14,unclear,no task text; cup with a marker lifted and still held over the book at the end
+V15,unclear,no task text; striped cloth lifted and still held at the end
+V16,success,glass placed in the dishwasher rack
+V17,unclear,no task text; letter tiles pushed around the table
+V18,success,lid ends up on the pot
+V19,success,no task text; cloth picked up from the bed and placed on the table
+V20,success,white item moved and the blue and white item ends on the left heap
+V21,success,cup moved to the right
+V22,unclear,no task text; cardboard box lid opened and closed again
+V23,success,marker ends up in the pot
+V24,unclear,no task text; knob of a small red drawer grasped and end state unclear
+V25,success,no task text; toaster lever pressed and the toaster light comes on
+V26,success,marker ends up in the clear cup
+V27,unclear,no task text; long episode with a zip bag and a box
+V28,unclear,switch position at the end is not readable at this resolution
+V29,unclear,no task text; colored blocks rearranged in a tray
+V30,unclear,no task text; spoon moved on a tray and goal unknown
+V31,success,drawer open at the start and closed at the end
+V32,unclear,no task text; toy microwave door handled and end state unclear
+V33,success,no task text; yellow star placed in the green bowl
+V34,unclear,tissue carried to the bins but some tissue is still on the counter at the end
+V35,unclear,no task text; remote moved on a cushion and goal unknown
+V36,failure,no task text; 3.3 s long and the arm barely moves
+V37,failure,no task text; gripper nudges a marker but never picks it up
+V38,unclear,no task text; item taken from a drawer unit and end state unclear
