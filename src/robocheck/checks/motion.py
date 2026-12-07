@@ -52,7 +52,15 @@ class MotionMismatchCheck(Check):
     commanded speed) and image motion (mean per-frame difference, every frame, averaged over
     cameras) are rescaled so 0 is the noise floor and 1 the typical level on clean tuning data.
     A window is a mismatch when one is high (> `high`) while the other is near its floor
-    (< `low`). Score: fraction of mismatched windows.
+    (< `low`).
+
+    When actions are joint position targets for the same joints as the state (`tracking`),
+    a window is also a mismatch when the commands stop matching the joints: the mean distance
+    between action and state, after removing each joint's constant leader/follower offset and
+    dividing by the joint's spread, exceeds `tracking_k` times its clean `tracking_quantile`.
+    Comparing motion magnitudes alone cannot see actions that are corrupted but still move.
+
+    Score: fraction of mismatched windows.
     """
 
     name = "motion_mismatch"
@@ -63,6 +71,30 @@ class MotionMismatchCheck(Check):
         self._e: dict[str, list[np.ndarray]] = {}
         self.action_ref: tuple[float, float] = (0.0, 1.0)
         self.image_ref: dict[str, tuple[float, float]] = {}
+        self._track: list[np.ndarray] = []
+        self.track_ref: float | None = None
+
+    def tracking_error(self, ep: Episode) -> np.ndarray | None:
+        """Per-window tracking distance between position commands and joint states."""
+        if not self.cfg.get("tracking", True) or self.cfg.get("action_kind") == "velocity":
+            return None
+        a_names = list(ep.action_names)
+        cols = [
+            (a_names.index(n), i)
+            for i, n in enumerate(ep.state_names)
+            if n in a_names and "gripper" not in n.lower()
+        ]
+        if not cols:
+            return None
+        s_scale = self.ctx.norm.state_scale
+        parts = []
+        for j, i in cols:
+            a = np.nan_to_num(ep.actions[:, j].astype(np.float64))
+            x = np.nan_to_num(ep.states[:, i].astype(np.float64))
+            sc = s_scale[i] if s_scale.size > i and s_scale[i] > 0 else 1.0
+            parts.append(np.abs(a - np.median(a - x) - x) / sc)
+        win, n = self._win(ep)
+        return window_means(np.mean(parts, axis=0), np.arange(ep.length), n, win)
 
     def _win(self, ep: Episode) -> tuple[int, int]:
         win = max(1, int(round(float(self.cfg.get("window_s", 0.2)) * ep.fps)))
@@ -83,14 +115,24 @@ class MotionMismatchCheck(Check):
         self._a.append(a)
         for cam, x in e.items():
             self._e.setdefault(cam, []).append(x)
+        t = self.tracking_error(ep)
+        if t is not None:
+            self._track.append(t[np.isfinite(t)])
 
     def fit_end(self) -> None:
         a = np.concatenate(self._a) if self._a else np.ones(1)
         self.action_ref = floor_and_ref(a)
         self.image_ref = {c: floor_and_ref(np.concatenate(v)) for c, v in self._e.items()}
+        if self._track:
+            q = float(self.cfg.get("tracking_quantile", 99))
+            self.track_ref = float(np.percentile(np.concatenate(self._track), q))
 
     def fitted_state(self) -> dict[str, Any]:
-        return {"action_ref": self.action_ref, "image_ref": self.image_ref}
+        return {
+            "action_ref": self.action_ref,
+            "image_ref": self.image_ref,
+            "tracking_ref": self.track_ref,
+        }
 
     def run(self, ep: Episode) -> CheckResult:
         a_raw, e_raw = self.signals(ep)
@@ -105,6 +147,12 @@ class MotionMismatchCheck(Check):
         robot_still_image_moves = valid & (a < lo) & (e > hi)
         robot_moves_image_still = valid & (a > hi) & (e < lo)
         mismatch = robot_still_image_moves | robot_moves_image_still
+        tracking_off = np.zeros(len(a), bool)
+        t = self.tracking_error(ep) if self.track_ref else None
+        if t is not None and len(t) == len(a):
+            k = float(self.cfg.get("tracking_k", 2.0))
+            tracking_off = np.isfinite(t) & (t > k * self.track_ref)
+            mismatch = mismatch | tracking_off
         n = max(int(valid.sum()), 1)
         with np.errstate(invalid="ignore"):
             ra = np.argsort(np.argsort(a[valid]))
@@ -115,6 +163,7 @@ class MotionMismatchCheck(Check):
             "frac_action_still_image_moving": round(float(robot_still_image_moves.sum() / n), 4),
             "frac_action_moving_image_still": round(float(robot_moves_image_still.sum() / n), 4),
             "spearman_action_image": round(float(corr), 3) if np.isfinite(corr) else None,
+            "frac_commands_not_tracked": round(float(tracking_off.sum() / n), 4),
         }
         return self.result(
             float(mismatch.sum() / n),

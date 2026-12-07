@@ -89,6 +89,9 @@ checks:
     high: 1.0              # 1.0 = typical motion level on clean tuning data
     low: 0.1               # 0.0 = noise floor
     action_kind: position  # position: actions are joint targets; velocity: actions are speeds
+    tracking: true         # also flag windows where position commands stop matching the joints
+    tracking_k: 2.0        # ... by more than tracking_k * the clean tracking_quantile distance
+    tracking_quantile: 99
     threshold: 0.1
 
   timing:                  # 5. gaps, frame count mismatch, fps drift, sync. score: seconds
