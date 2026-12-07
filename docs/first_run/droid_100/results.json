@@ -1,0 +1,372 @@
+{
+ "dataset": "droid_100",
+ "description": "DROID 100 episode sample, in-the-wild scenes. Real-data test set (set B).",
+ "repos": [
+  "lerobot/droid_100"
+ ],
+ "revisions": {
+  "lerobot/droid_100": "87301a2d2e99340e2010c9ef0f1d8e780b08aaf9"
+ },
+ "disabled_checks": [
+  "camera_drift"
+ ],
+ "n_episodes": 100,
+ "n_tune": 27,
+ "n_heldout": 73,
+ "hours_total": 0.5965185185185186,
+ "tasks": {
+  "": 54,
+  "Close the drawer": 1,
+  "Get the marker from the table and place it in the colorless cup": 1,
+  "Move the cup to the right": 1,
+  "Move the faucet to the center of the sink": 1,
+  "Move the glass to the second row in the dishwasher": 1,
+  "Move the green plush to the left": 1,
+  "Move the orange objects from the pullout table to the desk": 1,
+  "Move the pan to the right.": 1,
+  "Move the pot to the top left corner of the table": 1,
+  "Move the sharpie to the table": 1,
+  "Move the vaseline closer to the mirror": 1,
+  "Move the yellow mug forward": 1,
+  "Pick the two bottles on the stove and place them on the counter, then pick the cooking stick from the pot and place it on the stove": 1,
+  "Pick up one small bottle from the container and put it on the table.": 1,
+  "Pick up the black object from the striped towel and place it on the white sheet of paper on the right": 1,
+  "Pick up the computer mouse and put it in the microwave": 1,
+  "Pick up the lid from the table and put it on the pot": 1,
+  "Pick up the white towel and put it in the basket , pick up the marker and put it in the cup, then, pick up the yellow towel and put it in the basket, and finally pick up the masking tape and put it in the cup": 1,
+  "Place the pack of doritos inside the sink": 1,
+  "Press a button on the keyboard": 1,
+  "Put one green sachet in the grey bowl.": 1,
+  "Put the  cable in the storage box": 1,
+  "Put the bread in the toaster": 1,
+  "Put the candy bar on the left side of the first shelf": 1,
+  "Put the green block in the bowl": 1,
+  "Put the marker in the pot": 1,
+  "Put the marker inside the cup": 1,
+  "Put the middle fork in the middle section of the white object": 1,
+  "Put the objects on the table into the cardboard box": 1,
+  "Put the orange rubber duck into the pot": 1,
+  "Put the orange toy into the wooden box": 1,
+  "Put the tissues in the rubbish bin.": 1,
+  "Put the towel on the bottle to the right": 1,
+  "Put the towel on the table into the box": 1,
+  "Put the white book on top of the tissue box.": 1,
+  "Put the yellow cube inside the blue cup": 1,
+  "Slide the black lid off": 1,
+  "Take the blocks out of the gift disappointed": 1,
+  "Take the lid off the smaller pot": 1,
+  "Take the pen out of the bowl and place it on the table": 1,
+  "Take two folded white cloths out of the white box on the left": 1,
+  "Turn off the left light switch": 1,
+  "Turn the tap nozzle from the right to the middle then open the tap": 1,
+  "Turn the tap on and off and put the spoon in the dishes tray": 1,
+  "Use the duster to wipe the whiteboard": 1,
+  "move one white object from the right heap to the left, then get the blue-white object and fold it on top of the left heap": 1
+ },
+ "thresholds": {
+  "blank": {
+   "default": 0.0,
+   "rule": "clean_fpr",
+   "tuned": 0.0,
+   "tune_flag_rate": 0.0
+  },
+  "frozen": {
+   "default": 0.3,
+   "rule": "clean_fpr",
+   "tuned": 0.06666666666666667,
+   "tune_flag_rate": 0.0
+  },
+  "blur": {
+   "default": 0.1,
+   "rule": "clean_fpr",
+   "tuned": 1.0,
+   "tune_flag_rate": 0.0
+  },
+  "motion_mismatch": {
+   "default": 0.1,
+   "rule": "clean_fpr",
+   "tuned": 0.10144927536231885,
+   "tune_flag_rate": 0.0
+  },
+  "timing": {
+   "default": 0.05,
+   "rule": "clean_fpr",
+   "tuned": 1.750008201599121,
+   "tune_flag_rate": 0.0
+  },
+  "idle": {
+   "default": 0.6,
+   "rule": "clean_fpr",
+   "tuned": 0.6644781071629577,
+   "tune_flag_rate": 0.0
+  },
+  "sensor": {
+   "default": 0.0,
+   "rule": "clean_fpr",
+   "tuned": 0.0,
+   "tune_flag_rate": 0.0
+  }
+ },
+ "bootstrap_resamples": 2000,
+ "ci_level": 0.95,
+ "real": {
+  "blank": {
+   "n_applicable": 100,
+   "flag_rate_all": {
+    "value": 0.01,
+    "low": 0.0,
+    "high": 0.03,
+    "n": 100
+   },
+   "flag_rate_heldout": {
+    "value": 0.0136986301369863,
+    "low": 0.0,
+    "high": 0.0410958904109589,
+    "n": 73
+   }
+  },
+  "frozen": {
+   "n_applicable": 100,
+   "flag_rate_all": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 100
+   },
+   "flag_rate_heldout": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 73
+   }
+  },
+  "blur": {
+   "n_applicable": 100,
+   "flag_rate_all": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 100
+   },
+   "flag_rate_heldout": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 73
+   }
+  },
+  "motion_mismatch": {
+   "n_applicable": 100,
+   "flag_rate_all": {
+    "value": 0.04,
+    "low": 0.01,
+    "high": 0.08,
+    "n": 100
+   },
+   "flag_rate_heldout": {
+    "value": 0.0547945205479452,
+    "low": 0.0136986301369863,
+    "high": 0.1095890410958904,
+    "n": 73
+   }
+  },
+  "timing": {
+   "n_applicable": 100,
+   "flag_rate_all": {
+    "value": 0.01,
+    "low": 0.0,
+    "high": 0.03,
+    "n": 100
+   },
+   "flag_rate_heldout": {
+    "value": 0.0136986301369863,
+    "low": 0.0,
+    "high": 0.0410958904109589,
+    "n": 73
+   }
+  },
+  "idle": {
+   "n_applicable": 100,
+   "flag_rate_all": {
+    "value": 0.04,
+    "low": 0.01,
+    "high": 0.08,
+    "n": 100
+   },
+   "flag_rate_heldout": {
+    "value": 0.0547945205479452,
+    "low": 0.0136986301369863,
+    "high": 0.1095890410958904,
+    "n": 73
+   }
+  },
+  "sensor": {
+   "n_applicable": 100,
+   "flag_rate_all": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 100
+   },
+   "flag_rate_heldout": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 73
+   }
+  }
+ },
+ "ship": {
+  "episodes": 100,
+  "hours_total": 0.5965185185185187,
+  "rejected_episodes": 7,
+  "hours_rejected": 0.029148148148148145,
+  "reject_rate_all": {
+   "value": 0.07,
+   "low": 0.03,
+   "high": 0.12,
+   "n": 100
+  },
+  "reject_rate_heldout": {
+   "value": 0.0958904109589041,
+   "low": 0.04075342465753485,
+   "high": 0.1643835616438356,
+   "n": 73
+  },
+  "hours_rejected_share_heldout": 0.06885991775308424,
+  "by_check": {
+   "blank": {
+    "episodes": 1,
+    "only_reason": 0,
+    "hours": 0.007185185185185185
+   },
+   "blur": {
+    "episodes": 0,
+    "only_reason": 0,
+    "hours": 0.0
+   },
+   "frozen": {
+    "episodes": 0,
+    "only_reason": 0,
+    "hours": 0.0
+   },
+   "idle": {
+    "episodes": 4,
+    "only_reason": 1,
+    "hours": 0.010037037037037037
+   },
+   "motion_mismatch": {
+    "episodes": 4,
+    "only_reason": 2,
+    "hours": 0.0155
+   },
+   "sensor": {
+    "episodes": 0,
+    "only_reason": 0,
+    "hours": 0.0
+   },
+   "timing": {
+    "episodes": 1,
+    "only_reason": 1,
+    "hours": 0.006222222222222222
+   }
+  },
+  "sum_of_check_rates": 0.1,
+  "rejected_uids": [
+   "droid_100/000053",
+   "droid_100/000057",
+   "droid_100/000061",
+   "droid_100/000072",
+   "droid_100/000079",
+   "droid_100/000082",
+   "droid_100/000083"
+  ]
+ },
+ "reference": {
+  "status": "ok",
+  "per_issue": {
+   "idle": {
+    "n": 76,
+    "n_positive": 4,
+    "n_flagged": 3,
+    "sources": [
+     "reward + blind visual",
+     "reward only"
+    ],
+    "precision": {
+     "value": 0.6666666666666666,
+     "low": 0.0,
+     "high": 1.0,
+     "n": 76
+    },
+    "recall": {
+     "value": 0.5,
+     "low": 0.0,
+     "high": 1.0,
+     "n": 76
+    },
+    "f1": {
+     "value": 0.5714285714285714,
+     "low": 0.0,
+     "high": 1.0,
+     "n": 76
+    },
+    "fpr": {
+     "value": 0.013888888888888888,
+     "low": 0.0,
+     "high": 0.04285714285714286,
+     "n": 76
+    }
+   }
+  }
+ },
+ "labeled": {
+  "status": "no sample drawn yet",
+  "n_sampled": 0
+ },
+ "strips": [
+  {
+   "check": "blank",
+   "uid": "droid_100/000053",
+   "kind": "real",
+   "path": "strip_1_blank.png",
+   "task": "Pick up the computer mouse and put it in the microwave"
+  },
+  {
+   "check": "motion_mismatch",
+   "uid": "droid_100/000061",
+   "kind": "real",
+   "path": "strip_2_motion_mismatch.png",
+   "task": ""
+  },
+  {
+   "check": "idle",
+   "uid": "droid_100/000079",
+   "kind": "real",
+   "path": "strip_3_idle.png",
+   "task": ""
+  },
+  {
+   "check": "timing",
+   "uid": "droid_100/000072",
+   "kind": "real",
+   "path": "strip_4_timing.png",
+   "task": ""
+  }
+ ],
+ "timings": {
+  "cache_s": 71.4,
+  "fit_s": 3.6,
+  "checks_s": 24.2,
+  "checks_busy_s": 9.8,
+  "n_checked_real": 100.0,
+  "n_checked_injected": 0.0,
+  "evaluate_s": 0.3,
+  "total_s": 100.4,
+  "report_s": 2.1
+ },
+ "run": {
+  "git_commit": "b6a4b87",
+  "finished": "2026-12-07 03:33:41"
+ }
+}
