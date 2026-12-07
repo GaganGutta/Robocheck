@@ -195,4 +195,5 @@ def main() -> None:
                 st.success("Saved.")
 
 
-main()
+if __name__ == "__main__":  # streamlit runs the script as __main__
+    main()
