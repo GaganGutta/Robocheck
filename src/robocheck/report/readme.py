@@ -110,10 +110,24 @@ class Renderer:
             rows.append("| " + " | ".join(str(v) for v in r) + " |")
         return "\n".join(rows)
 
+    def faults_table(self) -> str:
+        from robocheck.faults.inject import FAULTS, STRENGTHS
+
+        fcfg = self.cfg.raw.get("faults", {})
+        rows = ["| Fault | Target check | " + " | ".join(STRENGTHS) + " |", "|---|---|---|---|---|"]
+        for name, spec in FAULTS.items():
+            if name not in fcfg:
+                continue
+            cells = [", ".join(f"{k} {v}" for k, v in fcfg[name][s].items()) for s in STRENGTHS]
+            rows.append(f"| {name} | {spec.target} | " + " | ".join(cells) + " |")
+        return "\n".join(rows)
+
     def resolve(self, token: str) -> str:
         body, _, fmt = token.partition("|")
         parts = body.split(":")
         kind = parts[0]
+        if kind == "faults_table":
+            return self.faults_table()
         if kind == "table":
             return TABLES[parts[2]](self.results[parts[1]])
         if kind == "figure":
