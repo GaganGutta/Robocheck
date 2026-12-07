@@ -1,0 +1,101 @@
+order,uid,split,task,duration_s,stratum,pi,weight,overlap
+0,aloha_static_vinh_cup/000032,tune,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,flagged,1.0,1.0,False
+1,aloha_static_vinh_cup/000090,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,clean,0.14285714285714285,7.0,False
+2,aloha_static_vinh_cup/000050,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",10.0,flagged,1.0,1.0,False
+3,aloha_static_vinh_cup/000004,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,borderline,0.34615384615384615,2.888888888888889,False
+4,aloha_static_battery/000032,heldout,Place the battery into the slot of the remote controller.,12.0,borderline,0.34615384615384615,2.888888888888889,False
+5,aloha_static_battery/000016,tune,Place the battery into the slot of the remote controller.,12.0,clean,0.14018691588785046,7.133333333333334,False
+6,aloha_static_screw_driver/000030,heldout,"Pick up the screwdriver with the right arm, hand it over to the left arm then place it into the cup.",8.0,clean,0.14285714285714285,7.0,False
+7,aloha_static_vinh_cup/000062,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",10.0,borderline,0.34615384615384615,2.888888888888889,True
+8,aloha_static_screw_driver/000000,heldout,"Pick up the screwdriver with the right arm, hand it over to the left arm then place it into the cup.",8.0,clean,0.14285714285714285,7.0,True
+9,aloha_static_vinh_cup/000042,tune,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,flagged,1.0,1.0,True
+10,aloha_static_tape/000043,tune,"""Cut a small piece of tape from the tape dispenser then place it on the cardboard box's edge.""",14.0,clean,0.14018691588785046,7.133333333333334,False
+11,aloha_static_tape/000038,tune,"""Cut a small piece of tape from the tape dispenser then place it on the cardboard box's edge.""",14.0,clean,0.14018691588785046,7.133333333333334,False
+12,aloha_static_vinh_cup/000077,tune,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",10.0,clean,0.14018691588785046,7.133333333333334,True
+13,aloha_static_vinh_cup/000024,tune,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,clean,0.14018691588785046,7.133333333333334,False
+14,aloha_static_towel/000001,tune,Pick up a piece of paper towel and place it on the spilled liquid.,10.0,clean,0.14018691588785046,7.133333333333334,True
+15,aloha_static_battery/000002,tune,Place the battery into the slot of the remote controller.,12.0,clean,0.14018691588785046,7.133333333333334,False
+16,aloha_static_vinh_cup/000006,tune,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,borderline,0.34615384615384615,2.888888888888889,False
+17,aloha_static_tape/000022,heldout,"""Cut a small piece of tape from the tape dispenser then place it on the cardboard box's edge.""",14.0,clean,0.14285714285714285,7.0,True
+18,aloha_static_cups_open/000013,heldout,Pick up the plastic cup and open its lid.,8.0,borderline,0.34615384615384615,2.888888888888889,True
+19,aloha_static_screw_driver/000006,tune,"Pick up the screwdriver with the right arm, hand it over to the left arm then place it into the cup.",8.0,borderline,0.34615384615384615,2.888888888888889,False
+20,aloha_static_cups_open/000034,tune,Pick up the plastic cup and open its lid.,8.0,flagged,1.0,1.0,False
+21,aloha_static_cups_open/000011,tune,Pick up the plastic cup and open its lid.,8.0,borderline,0.34615384615384615,2.888888888888889,False
+22,aloha_static_cups_open/000012,heldout,Pick up the plastic cup and open its lid.,8.0,borderline,0.34615384615384615,2.888888888888889,False
+23,aloha_static_towel/000020,tune,Pick up a piece of paper towel and place it on the spilled liquid.,10.0,borderline,0.34615384615384615,2.888888888888889,True
+24,aloha_static_vinh_cup/000084,tune,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",10.0,borderline,0.34615384615384615,2.888888888888889,False
+25,aloha_static_vinh_cup/000036,tune,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,clean,0.14018691588785046,7.133333333333334,False
+26,aloha_static_cups_open/000020,heldout,Pick up the plastic cup and open its lid.,8.0,flagged,1.0,1.0,True
+27,aloha_static_battery/000013,heldout,Place the battery into the slot of the remote controller.,12.0,clean,0.14285714285714285,7.0,True
+28,aloha_static_tape/000042,tune,"""Cut a small piece of tape from the tape dispenser then place it on the cardboard box's edge.""",14.0,flagged,1.0,1.0,True
+29,aloha_static_screw_driver/000048,tune,"Pick up the screwdriver with the right arm, hand it over to the left arm then place it into the cup.",8.0,flagged,1.0,1.0,False
+30,aloha_static_battery/000005,heldout,Place the battery into the slot of the remote controller.,12.0,borderline,0.34615384615384615,2.888888888888889,False
+31,aloha_static_vinh_cup/000043,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,flagged,1.0,1.0,False
+32,aloha_static_vinh_cup/000068,tune,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,borderline,0.34615384615384615,2.888888888888889,False
+33,aloha_static_cups_open/000023,heldout,Pick up the plastic cup and open its lid.,8.0,flagged,1.0,1.0,False
+34,aloha_static_vinh_cup/000033,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,clean,0.14285714285714285,7.0,True
+35,aloha_static_battery/000035,tune,Place the battery into the slot of the remote controller.,12.0,borderline,0.34615384615384615,2.888888888888889,False
+36,aloha_static_cups_open/000042,heldout,Pick up the plastic cup and open its lid.,8.0,flagged,1.0,1.0,False
+37,aloha_static_vinh_cup/000021,tune,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,borderline,0.34615384615384615,2.888888888888889,False
+38,aloha_static_tape/000018,heldout,"""Cut a small piece of tape from the tape dispenser then place it on the cardboard box's edge.""",14.0,clean,0.14285714285714285,7.0,False
+39,aloha_static_vinh_cup/000065,tune,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",10.0,flagged,1.0,1.0,False
+40,aloha_static_vinh_cup/000031,tune,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,clean,0.14018691588785046,7.133333333333334,True
+41,aloha_static_vinh_cup/000037,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,borderline,0.34615384615384615,2.888888888888889,False
+42,aloha_static_vinh_cup/000075,tune,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",10.0,flagged,1.0,1.0,True
+43,aloha_static_vinh_cup/000098,tune,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",10.0,borderline,0.34615384615384615,2.888888888888889,True
+44,aloha_static_towel/000032,heldout,Pick up a piece of paper towel and place it on the spilled liquid.,10.0,borderline,0.34615384615384615,2.888888888888889,True
+45,aloha_static_screw_driver/000049,heldout,"Pick up the screwdriver with the right arm, hand it over to the left arm then place it into the cup.",8.0,flagged,1.0,1.0,False
+46,aloha_static_vinh_cup/000080,tune,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",10.0,borderline,0.34615384615384615,2.888888888888889,True
+47,aloha_static_cups_open/000010,tune,Pick up the plastic cup and open its lid.,8.0,flagged,1.0,1.0,False
+48,aloha_static_screw_driver/000040,tune,"Pick up the screwdriver with the right arm, hand it over to the left arm then place it into the cup.",8.0,flagged,1.0,1.0,False
+49,aloha_static_cups_open/000015,heldout,Pick up the plastic cup and open its lid.,8.0,borderline,0.34615384615384615,2.888888888888889,True
+50,aloha_static_screw_driver/000004,heldout,"Pick up the screwdriver with the right arm, hand it over to the left arm then place it into the cup.",8.0,clean,0.14285714285714285,7.0,False
+51,aloha_static_battery/000030,heldout,Place the battery into the slot of the remote controller.,12.0,flagged,1.0,1.0,False
+52,aloha_static_tape/000033,tune,"""Cut a small piece of tape from the tape dispenser then place it on the cardboard box's edge.""",14.0,clean,0.14018691588785046,7.133333333333334,True
+53,aloha_static_vinh_cup/000095,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",10.0,clean,0.14285714285714285,7.0,False
+54,aloha_static_vinh_cup/000009,tune,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,borderline,0.34615384615384615,2.888888888888889,False
+55,aloha_static_tape/000045,tune,"""Cut a small piece of tape from the tape dispenser then place it on the cardboard box's edge.""",14.0,flagged,1.0,1.0,False
+56,aloha_static_tape/000028,heldout,"""Cut a small piece of tape from the tape dispenser then place it on the cardboard box's edge.""",14.0,flagged,1.0,1.0,False
+57,aloha_static_screw_driver/000015,heldout,"Pick up the screwdriver with the right arm, hand it over to the left arm then place it into the cup.",8.0,borderline,0.34615384615384615,2.888888888888889,True
+58,aloha_static_cups_open/000038,heldout,Pick up the plastic cup and open its lid.,8.0,clean,0.14285714285714285,7.0,False
+59,aloha_static_vinh_cup/000011,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,borderline,0.34615384615384615,2.888888888888889,False
+60,aloha_static_vinh_cup/000045,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,borderline,0.34615384615384615,2.888888888888889,False
+61,aloha_static_screw_driver/000013,heldout,"Pick up the screwdriver with the right arm, hand it over to the left arm then place it into the cup.",8.0,clean,0.14285714285714285,7.0,False
+62,aloha_static_vinh_cup/000038,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,clean,0.14285714285714285,7.0,False
+63,aloha_static_battery/000000,heldout,Place the battery into the slot of the remote controller.,12.0,flagged,1.0,1.0,True
+64,aloha_static_cups_open/000007,heldout,Pick up the plastic cup and open its lid.,8.0,flagged,1.0,1.0,True
+65,aloha_static_battery/000046,tune,Place the battery into the slot of the remote controller.,12.0,flagged,1.0,1.0,False
+66,aloha_static_cups_open/000006,tune,Pick up the plastic cup and open its lid.,8.0,flagged,1.0,1.0,False
+67,aloha_static_cups_open/000040,tune,Pick up the plastic cup and open its lid.,8.0,borderline,0.34615384615384615,2.888888888888889,False
+68,aloha_static_vinh_cup/000099,tune,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",10.0,borderline,0.34615384615384615,2.888888888888889,True
+69,aloha_static_tape/000000,heldout,"""Cut a small piece of tape from the tape dispenser then place it on the cardboard box's edge.""",14.0,borderline,0.34615384615384615,2.888888888888889,False
+70,aloha_static_cups_open/000000,tune,Pick up the plastic cup and open its lid.,8.0,borderline,0.34615384615384615,2.888888888888889,False
+71,aloha_static_towel/000017,tune,Pick up a piece of paper towel and place it on the spilled liquid.,10.0,flagged,1.0,1.0,False
+72,aloha_static_vinh_cup/000029,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,flagged,1.0,1.0,False
+73,aloha_static_cups_open/000049,heldout,Pick up the plastic cup and open its lid.,8.0,borderline,0.34615384615384615,2.888888888888889,False
+74,aloha_static_vinh_cup/000055,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",10.0,flagged,1.0,1.0,True
+75,aloha_static_screw_driver/000021,tune,"Pick up the screwdriver with the right arm, hand it over to the left arm then place it into the cup.",8.0,flagged,1.0,1.0,False
+76,aloha_static_cups_open/000026,heldout,Pick up the plastic cup and open its lid.,8.0,clean,0.14285714285714285,7.0,False
+77,aloha_static_towel/000030,tune,Pick up a piece of paper towel and place it on the spilled liquid.,10.0,flagged,1.0,1.0,False
+78,aloha_static_cups_open/000017,tune,Pick up the plastic cup and open its lid.,8.0,clean,0.14018691588785046,7.133333333333334,False
+79,aloha_static_towel/000011,tune,Pick up a piece of paper towel and place it on the spilled liquid.,10.0,clean,0.14018691588785046,7.133333333333334,True
+80,aloha_static_tape/000005,heldout,"""Cut a small piece of tape from the tape dispenser then place it on the cardboard box's edge.""",14.0,flagged,1.0,1.0,True
+81,aloha_static_cups_open/000035,heldout,Pick up the plastic cup and open its lid.,8.0,borderline,0.34615384615384615,2.888888888888889,True
+82,aloha_static_towel/000026,tune,Pick up a piece of paper towel and place it on the spilled liquid.,10.0,borderline,0.34615384615384615,2.888888888888889,False
+83,aloha_static_screw_driver/000026,tune,"Pick up the screwdriver with the right arm, hand it over to the left arm then place it into the cup.",8.0,borderline,0.34615384615384615,2.888888888888889,False
+84,aloha_static_towel/000004,tune,Pick up a piece of paper towel and place it on the spilled liquid.,10.0,clean,0.14018691588785046,7.133333333333334,False
+85,aloha_static_vinh_cup/000005,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,flagged,1.0,1.0,False
+86,aloha_static_towel/000013,heldout,Pick up a piece of paper towel and place it on the spilled liquid.,10.0,flagged,1.0,1.0,True
+87,aloha_static_vinh_cup/000066,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",10.0,borderline,0.34615384615384615,2.888888888888889,True
+88,aloha_static_towel/000038,tune,Pick up a piece of paper towel and place it on the spilled liquid.,10.0,clean,0.14018691588785046,7.133333333333334,False
+89,aloha_static_tape/000049,heldout,"""Cut a small piece of tape from the tape dispenser then place it on the cardboard box's edge.""",14.0,clean,0.14285714285714285,7.0,False
+90,aloha_static_vinh_cup/000054,tune,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",10.0,borderline,0.34615384615384615,2.888888888888889,False
+91,aloha_static_vinh_cup/000012,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,borderline,0.34615384615384615,2.888888888888889,False
+92,aloha_static_vinh_cup/000034,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,borderline,0.34615384615384615,2.888888888888889,False
+93,aloha_static_tape/000030,heldout,"""Cut a small piece of tape from the tape dispenser then place it on the cardboard box's edge.""",14.0,clean,0.14285714285714285,7.0,False
+94,aloha_static_vinh_cup/000010,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,flagged,1.0,1.0,True
+95,aloha_static_screw_driver/000023,tune,"Pick up the screwdriver with the right arm, hand it over to the left arm then place it into the cup.",8.0,flagged,1.0,1.0,False
+96,aloha_static_towel/000047,tune,Pick up a piece of paper towel and place it on the spilled liquid.,10.0,clean,0.14018691588785046,7.133333333333334,False
+97,aloha_static_tape/000014,tune,"""Cut a small piece of tape from the tape dispenser then place it on the cardboard box's edge.""",14.0,borderline,0.34615384615384615,2.888888888888889,False
+98,aloha_static_vinh_cup/000016,heldout,"Pick up the platic cup with the right arm, then pop its lid open with the left arm.",8.0,flagged,1.0,1.0,False
+99,aloha_static_cups_open/000005,tune,Pick up the plastic cup and open its lid.,8.0,flagged,1.0,1.0,False
