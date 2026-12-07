@@ -114,15 +114,17 @@ checks:
   sensor:                  # 8. state and effort anomalies. score: seconds with a flagged sample
     use_effort: true
     pair_actions: true     # pair state channels with the action channel of the same name
-    spike_k: 8.0           # spike when |x - running median| > spike_k * typical step size
+    spike_k: 3.0           # spike when |x - running median| > spike_k * clean residual quantile
     spike_half_window: 2
+    resid_quantile: 99.9   # per-channel residual quantile on clean tuning data
     flat_min_s: 0.5        # shortest flatline worth flagging
-    flat_factor: 2.0       # unpaired channels: flag repeats > flat_factor * typical longest
-    repeat_quantile: 99
-    action_move_rel: 0.05  # paired channels: command must move this much (x channel IQR)
+    flat_factor: 2.0       # paired: command moves > flat_factor * clean deadband while state is
+                           # flat; unpaired: run > flat_factor * longest clean repeat
+    repeat_quantile: 99    # quantile used for the clean deadband and longest repeat
     follower_lag_s: 0.2    # ignore the end of a flat run, where the command leads the state
     clip_min_frames: 5
-    clip_margin_rel: 0.05  # command must exceed the plateau by this much (x channel IQR)
+    clip_factor: 2.0       # offset-corrected command beyond the plateau by > clip_factor * clean
+                           # tracking residual
     skip_clip_channels: [gripper]
     skip_flat_channels: [gripper]
     threshold: 0.0
