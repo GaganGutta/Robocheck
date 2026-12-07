@@ -153,7 +153,7 @@ def cmd_run(cfg: Config, spec: DatasetSpec, args: argparse.Namespace) -> None:
 
     checks = build_checks(cfg, spec)
     tune_dirs = list(out["table"].loc[out["table"]["split"] == "tune", "dir"])
-    fit_checks(checks, tune_dirs, log=lambda m: None)
+    fit_checks(checks, tune_dirs, log=lambda m: None, prep=out.get("prep"))
     for c in checks:
         c.threshold = float(out["thresholds"][c.name]["tuned"])
     timings["total_s"] = time.perf_counter() - t_start

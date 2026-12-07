@@ -101,14 +101,33 @@ def load_robot_only(directory: Path) -> Episode:
     )
 
 
-def fit_checks(checks: list[Check], tune_dirs: list[str], log: Log) -> FitContext:
+def prepare(ep: Episode, prep: dict[str, Any] | None) -> Episode:
+    """Dataset-specific preparation before any check runs (checks.yaml `preprocess`).
+
+    unwrap_state: state channels that are angles wrapping at +/- pi (for example DROID's
+    Euler angles). They are unwrapped so a wrap is not mistaken for a jump in the signal.
+    """
+    for name in (prep or {}).get("unwrap_state", []) or []:
+        if name in ep.state_names:
+            i = ep.state_names.index(name)
+            col = ep.states[:, i].astype(np.float64)
+            ok = np.isfinite(col)
+            col[ok] = np.unwrap(col[ok])
+            ep.states = ep.states.astype(np.float64) if ep.states.dtype != np.float64 else ep.states
+            ep.states[:, i] = col
+    return ep
+
+
+def fit_checks(
+    checks: list[Check], tune_dirs: list[str], log: Log, prep: dict[str, Any] | None = None
+) -> FitContext:
     t0 = time.perf_counter()
-    robots = [load_robot_only(Path(d)) for d in tune_dirs]
+    robots = [prepare(load_robot_only(Path(d)), prep) for d in tune_dirs]
     ctx = FitContext(norm=RobotNorm.fit(robots), fps=float(robots[0].fps))
     for c in checks:
         c.fit_begin(ctx)
     for i, d in enumerate(tune_dirs):
-        ep = load_episode(Path(d))
+        ep = prepare(load_episode(Path(d)), prep)
         for c in checks:
             c.fit_observe(ep)
         if (i + 1) % 50 == 0:
@@ -130,7 +149,12 @@ class EpisodeTask:
 _WORKER: dict[str, Any] = {}
 
 
-def _init_worker(checks: list[Check], faults_cfg: dict[str, Any], torch_threads: int) -> None:
+def _init_worker(
+    checks: list[Check],
+    faults_cfg: dict[str, Any],
+    torch_threads: int,
+    prep: dict[str, Any] | None = None,
+) -> None:
     import cv2
 
     cv2.setNumThreads(1 if torch_threads == 1 else 0)
@@ -142,6 +166,7 @@ def _init_worker(checks: list[Check], faults_cfg: dict[str, Any], torch_threads:
         pass
     _WORKER["checks"] = checks
     _WORKER["faults"] = faults_cfg
+    _WORKER["prep"] = prep
 
 
 def _run_checks(checks: list[Check], ep: Episode, base: dict[str, Any]) -> list[dict[str, Any]]:
@@ -164,7 +189,7 @@ def _process(task: EpisodeTask) -> tuple[list[dict[str, Any]], list[dict[str, An
     t0 = time.perf_counter()
     checks: list[Check] = _WORKER["checks"]
     faults_cfg: dict[str, Any] = _WORKER["faults"]
-    ep = load_episode(Path(task.directory))
+    ep = prepare(load_episode(Path(task.directory)), _WORKER.get("prep"))
     rows = _run_checks(checks, ep, {"uid": ep.uid, "base_uid": ep.uid, "kind": "real"})
     records = []
     seed = int(faults_cfg.get("seed", 0))
@@ -231,6 +256,7 @@ def run_all(
     faults_cfg: dict[str, Any],
     workers: int,
     log: Log,
+    prep: dict[str, Any] | None = None,
 ) -> tuple[pd.DataFrame, list[dict[str, Any]]]:
     tasks = [EpisodeTask(d, plan.get(d, [])) for d in table["dir"]]
     tasks.sort(key=lambda t: -len(t.injections))  # heavy tasks first
@@ -240,14 +266,14 @@ def run_all(
     busy = 0.0  # summed per-episode processing time across workers
     pool = None
     if workers <= 1:
-        _init_worker(checks, faults_cfg, torch_threads=os.cpu_count() or 1)
+        _init_worker(checks, faults_cfg, os.cpu_count() or 1, prep)
         results = map(_process, tasks)
     else:
         pool = ProcessPoolExecutor(
             max_workers=workers,
             mp_context=multiprocessing.get_context("spawn"),
             initializer=_init_worker,
-            initargs=(checks, faults_cfg, 1),
+            initargs=(checks, faults_cfg, 1, prep),
         )
         results = pool.map(_process, tasks, chunksize=1)
     try:
@@ -331,12 +357,13 @@ def run_pipeline(
     )
 
     checks = build_checks(cfg, spec)
-    fit_checks(checks, list(table.loc[table["split"] == "tune", "dir"]), log)
+    prep = cfg.section("preprocess", spec)
+    fit_checks(checks, list(table.loc[table["split"] == "tune", "dir"]), log, prep)
     timings["fit_s"] = time.perf_counter() - t
 
     t = time.perf_counter()
     plan = plan_injections(table, faults_cfg, log) if inject_faults else {}
-    results, records = run_all(checks, table, plan, faults_cfg, workers, log)
+    results, records = run_all(checks, table, plan, faults_cfg, workers, log, prep)
     timings["checks_s"] = time.perf_counter() - t
     timings["checks_busy_s"] = float(results.attrs.get("busy_s", 0.0))
     timings["n_checked_real"] = float(len(table))
@@ -355,4 +382,5 @@ def run_pipeline(
         "fitted": {c.name: c.fitted_state() for c in checks},
         "checks": [c.name for c in checks],
         "timings": timings,
+        "prep": prep,
     }

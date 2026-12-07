@@ -157,9 +157,8 @@ def bench_pipeline(
     from robocheck.pipeline import fit_checks
 
     checks = build_checks(sub, spec)
-    fit_checks(
-        checks, list(out["table"].loc[out["table"]["split"] == "tune", "dir"]), lambda m: None
-    )
+    tune_dirs = list(out["table"].loc[out["table"]["split"] == "tune", "dir"])
+    fit_checks(checks, tune_dirs, lambda m: None, out.get("prep"))
     write_report(out, res, sub, spec, checks, scratch / "reports" / spec.name, dict(out["timings"]))
     report_s = time.perf_counter() - t0
 

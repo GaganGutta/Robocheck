@@ -164,3 +164,14 @@ def test_sensor(tune):
     level = np.percentile(clip.states[:, 0], 80)
     clip.states[:, 0] = np.minimum(clip.states[:, 0], level)
     assert check.run(clip).details["clip"] >= 5
+
+
+def test_prepare_unwraps_angle_channels():
+    from robocheck.pipeline import prepare
+
+    ep = make_episode(seed=31)
+    angle = np.linspace(0, 4 * np.pi, ep.length)
+    ep.states[:, 1] = np.angle(np.exp(1j * angle))  # wraps at +/- pi
+    out = prepare(ep, {"unwrap_state": ["shoulder"]})
+    assert np.allclose(out.states[:, 1], angle, atol=1e-5)
+    assert np.abs(np.diff(out.states[:, 1])).max() < 0.1

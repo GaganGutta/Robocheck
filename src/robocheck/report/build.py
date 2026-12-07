@@ -20,6 +20,7 @@ from robocheck.eval.labels import evaluate_labels
 from robocheck.eval.reference import evaluate_reference, read_reference
 from robocheck.faults.inject import STRENGTHS, inject
 from robocheck.labeling.sample import read_labels
+from robocheck.pipeline import prepare
 from robocheck.report import figures, markdown
 
 
@@ -235,7 +236,7 @@ def failure_strips(
     made = []
     fcfg = cfg.section("faults")
     for i, p in enumerate(picks):
-        ep = load_episode(Path(table.loc[p["uid"], "dir"]))
+        ep = prepare(load_episode(Path(table.loc[p["uid"], "dir"])), out.get("prep"))
         label = "real episode"
         if p["kind"] == "synthetic":
             ep, _ = inject(ep, p["fault"], "severe", fcfg[p["fault"]]["severe"], int(fcfg["seed"]))
