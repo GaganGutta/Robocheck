@@ -148,12 +148,16 @@ class Renderer:
         return TOKEN.sub(lambda m: self.resolve(m.group(1).strip()), template)
 
 
+# Names that contain digits but are not numbers.
+NAMED_TERMS = re.compile(r"\b(F1|ResNet-18)\b")
+
+
 def prose_digits(template: str) -> list[str]:
-    """Lines of the template that contain a digit outside placeholders and code."""
+    """Lines of the template that contain a digit outside placeholders, code and names."""
     text = re.sub(r"```.*?```", "", template, flags=re.S)
     bad = []
     for line in text.splitlines():
-        stripped = TOKEN.sub("", re.sub(r"`[^`]*`", "", line))
+        stripped = NAMED_TERMS.sub("", TOKEN.sub("", re.sub(r"`[^`]*`", "", line)))
         stripped = re.sub(r"\]\([^)]*\)", "]", stripped)  # link targets
         if re.search(r"\d", stripped):
             bad.append(line)
