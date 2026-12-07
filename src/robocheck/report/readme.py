@@ -8,11 +8,13 @@ Placeholders:
   {{A:path.to.value|fmt}}   value from the results.json of the report aliased A
   {{cfg:path.to.value|fmt}} value from checks.yaml
   {{bench:A:path|fmt}}      value from reports/bench/<dataset of A>.json
+  {{cache:A:path|fmt}}      value from the decode cache manifest of A's dataset
   {{table:A:name}}          a generated table (see TABLES)
   {{figure:A:file}}         copy reports/<A>/figures/<file> to docs/figures/<A>/ and link it
   {{strips:A}}              every failure strip of A, with captions
   {{verification:A}}        verification table from labels/<dataset of A>/verification.csv
-fmt: an f-string format spec (".2f", "d"), or "pct" / "pct1" for percentages.
+fmt: an f-string format spec (".2f", "d"), "pct" / "pct1" for percentages, or "min" for seconds
+shown as minutes.
 """
 
 from __future__ import annotations
@@ -59,6 +61,8 @@ def _fmt(value: Any, fmt: str) -> str:
         return f"{float(value) * 100:.0f}%"
     if fmt == "pct1":
         return f"{float(value) * 100:.1f}%"
+    if fmt == "min":
+        return f"{float(value) / 60:.1f} min"
     if fmt:
         return format(value, fmt)
     return str(value)
@@ -77,6 +81,11 @@ class Renderer:
     def bench(self, alias: str) -> dict[str, Any]:
         name = self.results[alias]["dataset"]
         path = self.cfg.reports_root / "bench" / f"{name}.json"
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def cache(self, alias: str) -> dict[str, Any]:
+        name = self.results[alias]["dataset"]
+        path = self.cfg.cache_root / name / "manifest.json"
         return json.loads(path.read_text(encoding="utf-8"))
 
     def figure(self, alias: str, file: str) -> str:
@@ -140,6 +149,8 @@ class Renderer:
             return _fmt(_get(self.cfg.raw, parts[1]), fmt)
         if kind == "bench":
             return _fmt(_get(self.bench(parts[1]), parts[2]), fmt)
+        if kind == "cache":
+            return _fmt(_get(self.cache(parts[1]), parts[2]), fmt)
         if kind in self.results:
             return _fmt(_get(self.results[kind], parts[1]), fmt)
         raise KeyError(f"unknown placeholder {{{{{token}}}}}")

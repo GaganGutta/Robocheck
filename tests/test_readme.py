@@ -51,3 +51,14 @@ def test_renderer_fills_values_and_tables(tmp_path):
     assert (tmp_path / "docs" / "figures" / "A" / "f.png").exists()
     with pytest.raises(KeyError):
         r.render("{{Z:n_episodes}}")
+
+
+def test_renderer_reads_the_cache_manifest(tmp_path):
+    rep = tmp_path / "reports" / "x"
+    rep.mkdir(parents=True)
+    (rep / "results.json").write_text(json.dumps({"dataset": "x"}))
+    cfg = Config({"paths": {"cache": "cache"}}, tmp_path)
+    (cfg.cache_root / "x").mkdir(parents=True)
+    (cfg.cache_root / "x" / "manifest.json").write_text(json.dumps({"decode_s": 522.0}))
+    out = Renderer(cfg, {"A": rep}, tmp_path / "docs").render("{{cache:A:decode_s|min}}")
+    assert out == "8.7 min"
