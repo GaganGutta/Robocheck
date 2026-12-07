@@ -100,7 +100,9 @@ class Renderer:
         out = []
         for s in self.results[alias].get("strips", []):
             what = "injected " + s["fault"] if s["kind"] == "synthetic" else "real episode"
-            out.append(f"**{s['check']}**, `{s['uid']}` ({what}, task: {s['task']})\n")
+            task = s.get("task")
+            task = task if isinstance(task, str) and task.strip() else "(no task text)"
+            out.append(f"**{s['check']}**, `{s['uid']}` ({what}, task: {task})\n")
             out.append(self.figure(alias, s["path"]) + "\n")
         return "\n".join(out) or "_No flagged episodes to show._"
 
