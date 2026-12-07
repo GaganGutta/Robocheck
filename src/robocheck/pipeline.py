@@ -316,6 +316,13 @@ def run_all(
     return df, records
 
 
+def clean_fpr_threshold(scores: np.ndarray, target_fpr: float) -> float:
+    """Smallest threshold t such that at most target_fpr of `scores` are > t."""
+    s = np.sort(np.asarray(scores, dtype=np.float64))
+    k = int(np.floor(target_fpr * len(s) + 1e-9))  # episodes the budget allows to be flagged
+    return float(s[max(len(s) - 1 - k, 0)])
+
+
 def tune_thresholds(
     results: pd.DataFrame, checks: list[Check], eval_cfg: dict[str, Any]
 ) -> dict[str, dict[str, float | str]]:
@@ -335,7 +342,7 @@ def tune_thresholds(
         real = tune[(tune["check"] == c.name) & (tune["kind"] == "real")]["score"].to_numpy()
         entry: dict[str, float | str] = {"default": c.threshold, "rule": rule}
         if rule == "clean_fpr" and real.size:
-            thr = float(np.quantile(real, 1.0 - target_fpr, method="higher"))
+            thr = clean_fpr_threshold(real, target_fpr)
             entry["tuned"] = thr
             entry["tune_flag_rate"] = float(np.mean(real > thr))
         elif rule == "max_f1":

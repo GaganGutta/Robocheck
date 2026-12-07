@@ -121,3 +121,15 @@ def test_mean_with_ci():
     x = np.array([0, 0, 1, 1, 0, 1, 0, 0, 0, 1], float)
     iv = mean_with_ci(x, n_resamples=500, seed=0)
     assert iv.value == pytest.approx(0.4) and iv.low < 0.4 < iv.high
+
+
+def test_clean_fpr_threshold_uses_the_whole_budget():
+    from robocheck.pipeline import clean_fpr_threshold
+
+    scores = np.arange(50, dtype=float)  # 2% of 50 is exactly one episode
+    t = clean_fpr_threshold(scores, 0.02)
+    assert (scores > t).sum() == 1
+    scores = np.arange(176, dtype=float)  # 2% of 176 is 3.52, so three episodes
+    assert (scores > clean_fpr_threshold(scores, 0.02)).sum() == 3
+    ties = np.array([0.0] * 95 + [5.0] * 5)  # a tie at the cut flags none of the tied scores
+    assert (ties > clean_fpr_threshold(ties, 0.02)).sum() == 0
