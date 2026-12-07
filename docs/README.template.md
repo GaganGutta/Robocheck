@@ -112,8 +112,10 @@ positive rate well above it). The full breakdown by camera, task and episode len
 
 The timing check misses every severe desync on `cam_low` and `cam_right_wrist`. Its sync test
 estimates the lag between image motion and joint speed, and its tolerance is fitted per camera
-on clean episodes. On views where little of the arm moves, clean lag estimates are noisy, so
-the fitted tolerance ends up wider than the injected shift. Medium blur on the right wrist
+on clean episodes. On those two cameras the clean lag estimates are noisy, likely because
+`cam_low` sees little of the arm and the right wrist image moves as a whole with the arm. The
+fitted tolerance (in `fitted_state.json`) reaches the full search range, so the sync test is
+effectively off for them. Medium blur on the right wrist
 camera and camera shifts on the wrist cameras are the other weak spots: wrist views already
 change a lot from frame to frame, so an injected change stands out less. None of this is
 visible in the overall recall.
@@ -160,10 +162,11 @@ episodes, the checks flag {{B:ship.reject_rate_heldout.value|pct}} of the {{B:n_
 held-out episodes. Every DROID episode is a different scene, so half the scenes say little
 about the other half. What the flags are:
 
-- **Timing:** every flag comes from the camera sync test on the exterior cameras. No data is
-  missing or out of order. The estimated lags are over a second and several sit at the edge
-  of the {{cfg:checks.timing.max_lag_s}} s search range, which looks like noisy estimates
-  rather than real desync. Not verified.
+- **Timing:** every flag comes from the camera sync test, mostly on the exterior cameras. No
+  data is missing or out of order. The estimated lags are over a second and some sit at the
+  edge of the {{cfg:checks.timing.max_lag_s}} s search range, which looks like noisy estimates
+  on the exterior views rather than real desync. The flag on the wrist camera (the timing strip
+  below) is the more plausible real desync. None of these is verified.
 - **Idle:** the flagged held-out episodes include confirmed failures (very short episodes in
   which the arm barely moves). The reference table below scores this check.
 - **Blur, motion mismatch, sensor:** unverified. Most blur flags are on the second exterior
