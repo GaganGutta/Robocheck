@@ -5,7 +5,7 @@ Evidence, in order:
      demo, so an episode whose reward never reaches 1 is a candidate failure.
   2. A blind visual check. Every candidate is mixed with the same number of randomly chosen
      reward-1 episodes, shuffled, and shown as an anonymous contact sheet (code, task text and
-     frames only). A person judges each sheet success / failure / unclear and writes the calls
+     frames only). Each sheet is judged success / failure / unclear and the calls are written
      to labels/droid_100/visual_judgments.csv before the key is opened.
   3. `unblind` joins the calls with the key. An episode is confirmed as a failure only when the
      reward flag and the blind visual call agree.

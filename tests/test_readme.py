@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from robocheck.config import Config
@@ -62,3 +63,17 @@ def test_renderer_reads_the_cache_manifest(tmp_path):
     (cfg.cache_root / "x" / "manifest.json").write_text(json.dumps({"decode_s": 522.0}))
     out = Renderer(cfg, {"A": rep}, tmp_path / "docs").render("{{cache:A:decode_s|min}}")
     assert out == "8.7 min"
+
+
+def test_renderer_counts_verification_rows(tmp_path):
+    rep = tmp_path / "reports" / "x"
+    rep.mkdir(parents=True)
+    (rep / "results.json").write_text(json.dumps({"dataset": "x"}))
+    (tmp_path / "labels" / "x").mkdir(parents=True)
+    pd.DataFrame(
+        {"reward_flag": [0, 0, 1, 0], "confirmed": ["failure confirmed", "unclear", "x", "unclear"]}
+    ).to_csv(tmp_path / "labels" / "x" / "verification.csv", index=False)
+    r = Renderer(Config({}, tmp_path), {"A": rep}, tmp_path / "docs")
+    assert (
+        r.render("{{vcount:A:reward_flag=0}} {{vcount:A:reward_flag=0,confirmed=unclear}}") == "3 2"
+    )

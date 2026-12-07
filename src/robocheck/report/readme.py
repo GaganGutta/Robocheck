@@ -13,6 +13,7 @@ Placeholders:
   {{figure:A:file}}         copy reports/<A>/figures/<file> to docs/figures/<A>/ and link it
   {{strips:A}}              every failure strip of A, with captions
   {{verification:A}}        verification table from labels/<dataset of A>/verification.csv
+  {{vcount:A:col=value,...}} rows of that verification.csv matching every col=value pair
 fmt: an f-string format spec (".2f", "d"), "pct" / "pct1" for percentages, or "min" for seconds
 shown as minutes.
 """
@@ -103,9 +104,19 @@ class Renderer:
             out.append(self.figure(alias, s["path"]) + "\n")
         return "\n".join(out) or "_No flagged episodes to show._"
 
+    def _verification_path(self, alias: str) -> Path:
+        return self.cfg.root / "labels" / self.results[alias]["dataset"] / "verification.csv"
+
+    def vcount(self, alias: str, query: str) -> str:
+        df = pd.read_csv(self._verification_path(alias))
+        mask = pd.Series(True, index=df.index)
+        for pair in query.split(","):
+            col, _, value = pair.partition("=")
+            mask &= df[col.strip()].astype(str) == value.strip()
+        return str(int(mask.sum()))
+
     def verification(self, alias: str) -> str:
-        name = self.results[alias]["dataset"]
-        path = self.cfg.root / "labels" / name / "verification.csv"
+        path = self._verification_path(alias)
         if not path.exists():
             return "_Verification not run yet._"
         df = pd.read_csv(path)
@@ -145,6 +156,8 @@ class Renderer:
             return self.strips(parts[1])
         if kind == "verification":
             return self.verification(parts[1])
+        if kind == "vcount":
+            return self.vcount(parts[1], ":".join(parts[2:]))
         if kind == "cfg":
             return _fmt(_get(self.cfg.raw, parts[1]), fmt)
         if kind == "bench":
