@@ -201,10 +201,21 @@ def cmd_label(cfg: Config, spec: DatasetSpec, args: argparse.Namespace) -> None:
     subprocess.run(cmd, check=False)
 
 
+def cmd_readme(cfg: Config, spec: DatasetSpec | None, args: argparse.Namespace) -> None:
+    from robocheck.report.readme import render_readme
+
+    reports = {}
+    for item in args.reports.split(","):
+        alias, _, path = item.partition("=")
+        reports[alias.strip()] = (cfg.root / path.strip()).resolve()
+    print(f"wrote {render_readme(cfg, reports)}")
+
+
 COMMANDS = {
     "run": (cmd_run, "download, cache, check, inject, evaluate and write a report folder"),
     "sample": (cmd_sample, "draw the score-weighted episode sample for hand labeling"),
     "label": (cmd_label, "open the labeling tool"),
+    "readme": (cmd_readme, "render README.md from report folders (no --dataset)"),
     "download": (cmd_download, "download every repo of a dataset group"),
     "info": (cmd_info, "print dataset metadata"),
     "cache": (cmd_cache, "decode videos once into the low resolution cache"),
@@ -217,8 +228,15 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     for name, (_, help_text) in COMMANDS.items():
         p = sub.add_parser(name, help=help_text)
-        p.add_argument("--dataset", required=True, help="group name in checks.yaml or Hub id")
+        if name != "readme":
+            p.add_argument("--dataset", required=True, help="group name in checks.yaml or Hub id")
         p.add_argument("--config", default="checks.yaml")
+        if name == "readme":
+            p.add_argument(
+                "--reports",
+                default="A=reports/aloha_static,B=reports/droid_100",
+                help="comma separated alias=report_folder pairs used by the template",
+            )
         if name in ("cache", "run"):
             p.add_argument("--workers", type=int, default=0)
         if name == "run":
@@ -240,7 +258,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
     cfg = Config.load(args.config)
-    spec = cfg.dataset(args.dataset)
+    spec = cfg.dataset(args.dataset) if getattr(args, "dataset", None) else None
     COMMANDS[args.command][0](cfg, spec, args)
 
 

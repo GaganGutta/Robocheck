@@ -1,0 +1,53 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from robocheck.config import Config
+from robocheck.report.readme import Renderer, prose_digits
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def test_prose_digit_guard():
+    ok = "We split {{cfg:eval.tune_fraction|pct}} of episodes. Run `robocheck run --workers 8`."
+    assert prose_digits(ok) == []
+    assert prose_digits("Recall was 0.93 on mild faults.") == ["Recall was 0.93 on mild faults."]
+    assert prose_digits("```\npip install -e .[dev]  # python 3.11\n```\nfine") == []
+    assert prose_digits("see ![x](docs/figures/A/strip_1.png)") == []
+
+
+def test_template_has_no_hardcoded_numbers():
+    path = REPO / "docs" / "README.template.md"
+    if not path.exists():
+        pytest.skip("template not written yet")
+    assert prose_digits(path.read_text(encoding="utf-8")) == []
+
+
+def test_renderer_fills_values_and_tables(tmp_path):
+    rep = tmp_path / "reports" / "x"
+    (rep / "figures").mkdir(parents=True)
+    (rep / "figures" / "f.png").write_bytes(b"png")
+    res = {
+        "dataset": "x",
+        "n_episodes": 12,
+        "hours_total": 0.25,
+        "thresholds": {
+            "blank": {"default": 0.0, "tuned": 0.01, "rule": "clean_fpr", "tune_flag_rate": 0.0}
+        },
+        "strips": [],
+    }
+    (rep / "results.json").write_text(json.dumps(res))
+    cfg = Config({"eval": {"target_fpr": 0.02}}, tmp_path)
+    r = Renderer(cfg, {"A": rep}, tmp_path / "docs")
+    out = r.render(
+        "{{A:n_episodes}} eps, {{A:hours_total|.2f}} h, budget "
+        "{{cfg:eval.target_fpr|pct}}\n{{table:A:thresholds}}{{figure:A:f.png}}"
+    )
+    assert out.startswith("12 eps, 0.25 h, budget 2%")
+    assert "| blank | 0 | 0.01 | clean_fpr | 0.000 |" in out
+    assert (tmp_path / "docs" / "figures" / "A" / "f.png").exists()
+    with pytest.raises(KeyError):
+        r.render("{{Z:n_episodes}}")
