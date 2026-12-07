@@ -141,6 +141,13 @@ def bench_pipeline(
     write_manifest(sub.cache_root, spec.name, params, {"bench": True})
     frames_sample = sum(s.frames_covered for s in stats)
 
+    # Load the embedding model once first, so a one-time weight download is not counted as
+    # per-episode fitting time and then multiplied up.
+    drift_cfg = sub.check("camera_drift", spec)
+    if "camera_drift" not in spec.disabled_checks and drift_cfg.get("embedder") != "pixels":
+        from robocheck.checks.drift import ResNetEmbedder
+
+        ResNetEmbedder()
     out = run_pipeline(sub, spec, workers, log=lambda m: None, inject_faults=inject_faults)
     t0 = time.perf_counter()
     res = evaluate_all(out, sub, spec)
