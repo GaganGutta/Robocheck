@@ -1,0 +1,77 @@
+uid,issue,positive,source,evidence
+droid_100/000000,idle,False,reward + blind visual,marker ends up in the pot
+droid_100/000001,idle,False,reward only,
+droid_100/000002,idle,False,reward only,
+droid_100/000003,idle,False,reward + blind visual,the bag of chips ends up in the sink
+droid_100/000004,idle,False,reward only,
+droid_100/000005,idle,True,reward + blind visual,no task text; gripper reaches the green cube but the cube stays on the table and the arm moves on to the bowl
+droid_100/000006,idle,False,reward only,
+droid_100/000007,idle,False,reward only,
+droid_100/000008,idle,False,reward only,
+droid_100/000010,idle,False,reward only,
+droid_100/000011,idle,False,reward + blind visual,glass placed in the dishwasher rack
+droid_100/000012,idle,False,reward + blind visual,lid ends up on the pot
+droid_100/000013,idle,False,reward only,
+droid_100/000014,idle,False,reward only,
+droid_100/000015,idle,False,reward only,
+droid_100/000016,idle,False,reward only,
+droid_100/000017,idle,False,reward + blind visual,no task text; cloth picked up from the bed and placed on the table
+droid_100/000019,idle,False,reward only,
+droid_100/000020,idle,False,reward only,
+droid_100/000021,idle,False,reward only,
+droid_100/000022,idle,False,reward only,
+droid_100/000025,idle,False,reward only,
+droid_100/000026,idle,False,reward only,
+droid_100/000027,idle,False,reward only,
+droid_100/000028,idle,False,reward only,
+droid_100/000029,idle,False,reward only,
+droid_100/000030,idle,False,reward only,
+droid_100/000031,idle,False,reward only,
+droid_100/000032,idle,False,reward only,
+droid_100/000033,idle,False,reward only,
+droid_100/000034,idle,False,reward only,
+droid_100/000035,idle,False,reward only,
+droid_100/000036,idle,False,reward only,
+droid_100/000037,idle,False,reward only,
+droid_100/000038,idle,False,reward only,
+droid_100/000039,idle,False,reward only,
+droid_100/000040,idle,False,reward only,
+droid_100/000041,idle,True,reward + blind visual,no task text; gripper nudges a marker but never picks it up
+droid_100/000043,idle,False,reward only,
+droid_100/000045,idle,False,reward only,
+droid_100/000046,idle,False,reward only,
+droid_100/000050,idle,False,reward only,
+droid_100/000052,idle,False,reward only,
+droid_100/000053,idle,False,reward only,
+droid_100/000054,idle,False,reward only,
+droid_100/000056,idle,False,reward only,
+droid_100/000057,idle,False,reward only,
+droid_100/000058,idle,False,reward only,
+droid_100/000060,idle,False,reward only,
+droid_100/000061,idle,True,reward + blind visual,no task text; 3.3 s long and the arm barely moves
+droid_100/000063,idle,False,reward only,
+droid_100/000064,idle,False,reward only,
+droid_100/000066,idle,False,reward only,
+droid_100/000068,idle,False,reward only,
+droid_100/000069,idle,False,reward + blind visual,orange objects picked from the pullout table and carried to the desk
+droid_100/000070,idle,False,reward only,
+droid_100/000071,idle,False,reward + blind visual,white item moved and the blue and white item ends on the left heap
+droid_100/000072,idle,False,reward only,
+droid_100/000073,idle,False,reward only,
+droid_100/000074,idle,False,reward only,
+droid_100/000075,idle,False,reward + blind visual,cup moved to the right
+droid_100/000077,idle,False,reward + blind visual,drawer open at the start and closed at the end
+droid_100/000079,idle,True,reward + blind visual,no task text; 0.9 s long and nothing moves in either view
+droid_100/000080,idle,False,reward only,
+droid_100/000081,idle,False,reward only,
+droid_100/000088,idle,False,reward only,
+droid_100/000089,idle,False,reward only,
+droid_100/000090,idle,False,reward only,
+droid_100/000091,idle,False,reward only,
+droid_100/000092,idle,False,reward only,
+droid_100/000093,idle,False,reward only,
+droid_100/000094,idle,False,reward only,
+droid_100/000096,idle,False,reward + blind visual,marker ends up in the clear cup
+droid_100/000097,idle,False,reward only,
+droid_100/000098,idle,False,reward only,
+droid_100/000099,idle,False,reward only,

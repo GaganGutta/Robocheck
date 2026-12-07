@@ -1,0 +1,39 @@
+episode_index,code,task,raw_outcome,reward_flag,visual,confirmed,note
+0,V23,Put the marker in the pot,reward 1 (demo),1,success,success confirmed,marker ends up in the pot
+3,V07,Place the pack of doritos inside the sink,reward 1 (demo),1,success,success confirmed,the bag of chips ends up in the sink
+5,V10,(no task text),reward never 1,0,failure,failure confirmed,no task text; gripper reaches the green cube but the cube stays on the table and the arm moves on to the bowl
+9,V01,(no task text),reward never 1,0,success,disputed,no task text; yellow block lifted and placed into a white box
+11,V16,Move the glass to the second row in the dishwasher,reward 1 (demo),1,success,success confirmed,glass placed in the dishwasher rack
+12,V18,Pick up the lid from the table and put it on the pot,reward 1 (demo),1,success,success confirmed,lid ends up on the pot
+17,V19,(no task text),reward 1 (demo),1,success,success confirmed,no task text; cloth picked up from the bed and placed on the table
+18,V11,(no task text),reward never 1,0,unclear,unclear,no task text; towel lifted off a chair and end state not visible
+23,V28,Turn off the left light switch,reward 1 (demo),1,unclear,unclear,switch position at the end is not readable at this resolution
+24,V34,Put the tissues in the rubbish bin.,reward 1 (demo),1,unclear,unclear,tissue carried to the bins but some tissue is still on the counter at the end
+41,V37,(no task text),reward never 1,0,failure,failure confirmed,no task text; gripper nudges a marker but never picks it up
+42,V35,(no task text),reward 1 (demo),1,unclear,unclear,no task text; remote moved on a cushion and goal unknown
+44,V29,(no task text),reward 1 (demo),1,unclear,unclear,no task text; colored blocks rearranged in a tray
+47,V14,(no task text),reward never 1,0,unclear,unclear,no task text; cup with a marker lifted and still held over the book at the end
+48,V30,(no task text),reward never 1,0,unclear,unclear,no task text; spoon moved on a tray and goal unknown
+49,V12,(no task text),reward never 1,0,unclear,unclear,no task text; cups and cans rearranged and one can ends on its side
+51,V05,(no task text),reward 1 (demo),1,unclear,unclear,no task text; metal object grasped near the sink and end state unclear
+55,V15,(no task text),reward never 1,0,unclear,unclear,no task text; striped cloth lifted and still held at the end
+59,V24,(no task text),reward never 1,0,unclear,unclear,no task text; knob of a small red drawer grasped and end state unclear
+61,V36,(no task text),reward never 1,0,failure,failure confirmed,no task text; 3.3 s long and the arm barely moves
+62,V27,(no task text),reward 1 (demo),1,unclear,unclear,no task text; long episode with a zip bag and a box
+65,V04,(no task text),reward never 1,0,unclear,unclear,no task text; wooden spoon lifted off the stove and end state unclear
+67,V32,(no task text),reward never 1,0,unclear,unclear,no task text; toy microwave door handled and end state unclear
+69,V03,Move the orange objects from the pullout table to the desk,reward 1 (demo),1,success,success confirmed,orange objects picked from the pullout table and carried to the desk
+71,V20,"move one white object from the right heap to the left, then get the blue-white object and fold it on top of the left heap",reward 1 (demo),1,success,success confirmed,white item moved and the blue and white item ends on the left heap
+75,V21,Move the cup to the right,reward 1 (demo),1,success,success confirmed,cup moved to the right
+76,V13,(no task text),reward never 1,0,success,disputed,no task text; plastic bag picked up and moved across the table
+77,V31,Close the drawer,reward 1 (demo),1,success,success confirmed,drawer open at the start and closed at the end
+78,V06,(no task text),reward 1 (demo),1,unclear,unclear,no task text; gripper works around a cup and a bowl with no clear end state
+79,V02,(no task text),reward never 1,0,failure,failure confirmed,no task text; 0.9 s long and nothing moves in either view
+82,V22,(no task text),reward never 1,0,unclear,unclear,no task text; cardboard box lid opened and closed again
+83,V33,(no task text),reward never 1,0,success,disputed,no task text; yellow star placed in the green bowl
+84,V09,(no task text),reward 1 (demo),1,unclear,unclear,no task text; long episode handling cutlery in a tray
+85,V08,(no task text),reward never 1,0,unclear,unclear,no task text; red pepper grasped and set down again and goal unknown
+86,V25,(no task text),reward never 1,0,success,disputed,no task text; toaster lever pressed and the toaster light comes on
+87,V38,(no task text),reward never 1,0,unclear,unclear,no task text; item taken from a drawer unit and end state unclear
+95,V17,(no task text),reward 1 (demo),1,unclear,unclear,no task text; letter tiles pushed around the table
+96,V26,Get the marker from the table and place it in the colorless cup,reward 1 (demo),1,success,success confirmed,marker ends up in the clear cup
