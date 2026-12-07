@@ -20,6 +20,13 @@ datasets:
       - lerobot/aloha_static_towel
       - lerobot/aloha_static_vinh_cup
     disabled_checks: []
+    overrides:
+      preprocess:
+        # Two of the six repos (battery, tape) name channels motor_0..motor_13, same order.
+        channel_names: [left_waist, left_shoulder, left_elbow, left_forearm_roll,
+                        left_wrist_angle, left_wrist_rotate, left_gripper, right_waist,
+                        right_shoulder, right_elbow, right_forearm_roll, right_wrist_angle,
+                        right_wrist_rotate, right_gripper]
 
   droid_100:
     description: >-

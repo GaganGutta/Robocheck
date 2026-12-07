@@ -177,6 +177,20 @@ def test_prepare_unwraps_angle_channels():
     assert np.abs(np.diff(out.states[:, 1])).max() < 0.1
 
 
+def test_prepare_names_generic_channels():
+    from robocheck.pipeline import prepare
+
+    ep = make_episode(seed=32)
+    named = ep.state_names
+    ep.state_names = tuple(f"motor_{i}" for i in range(len(named)))
+    ep.action_names = ep.state_names
+    out = prepare(ep, {"channel_names": list(named)})
+    assert out.state_names == named and out.action_names == named
+    # names that are already meaningful are left alone
+    out = prepare(make_episode(seed=32), {"channel_names": [f"x{i}" for i in range(len(named))]})
+    assert out.state_names == named
+
+
 def test_split_pools_tasks_with_few_episodes():
     import pandas as pd
 

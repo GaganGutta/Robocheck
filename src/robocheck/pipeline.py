@@ -113,16 +113,27 @@ def load_robot_only(directory: Path) -> Episode:
 def prepare(ep: Episode, prep: dict[str, Any] | None) -> Episode:
     """Dataset-specific preparation before any check runs (checks.yaml `preprocess`).
 
+    channel_names: names for state and action channels (effort reuses the state names),
+      applied when a repo uses generic names (motor_0, motor_1, ...). Some ALOHA repos do and
+      some do not, and per-channel baselines and the gripper exclusions are keyed by name.
     unwrap_state: state channels that are angles wrapping at +/- pi (for example DROID's
-    Euler angles). They are unwrapped so a wrap is not mistaken for a jump in the signal.
+      Euler angles). They are unwrapped so a wrap is not mistaken for a jump in the signal.
     """
-    for name in (prep or {}).get("unwrap_state", []) or []:
+    prep = prep or {}
+    names = prep.get("channel_names")
+    if names:
+        names = tuple(str(n) for n in names)
+        for attr in ("state_names", "action_names"):
+            cur = getattr(ep, attr)
+            if len(cur) == len(names) and all(n.startswith("motor_") for n in cur):
+                setattr(ep, attr, names)
+    for name in prep.get("unwrap_state", []) or []:
         if name in ep.state_names:
             i = ep.state_names.index(name)
             col = ep.states[:, i].astype(np.float64)
             ok = np.isfinite(col)
             col[ok] = np.unwrap(col[ok])
-            ep.states = ep.states.astype(np.float64) if ep.states.dtype != np.float64 else ep.states
+            ep.states = ep.states.astype(np.float64)
             ep.states[:, i] = col
     return ep
 
