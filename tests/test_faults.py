@@ -100,3 +100,19 @@ def test_truncation_shortens_everything():
         assert fr.frame_idx.max() < 250
         assert len(fr.pts) == 250
         assert len(fr.stat_idx) == 250
+
+
+def test_desync_shifts_one_camera_without_holding_frames():
+    ep = make_episode(seed=41)
+    bad, rec = inject(ep, "camera_desync", "severe", {"offset_s": 1.0}, seed=3)
+    k, cam = rec["offset_frames"], rec["camera"]
+    assert k == 50 and bad.length == ep.length - k
+    assert np.allclose(bad.states, ep.states[k:])
+    assert bad.timestamps[0] == ep.timestamps[0]
+    for name, fr in bad.frames.items():
+        src = 0 if name == cam else k  # the late camera shows what it saw k frames earlier
+        orig = ep.frames[name]
+        assert len(fr.stat_idx) == len(fr.pts) == bad.length
+        assert np.allclose(fr.stat_mean, orig.stat_mean[src : src + bad.length])
+        assert np.allclose(fr.stat_diff[1:], orig.stat_diff[src + 1 : src + bad.length])
+        assert fr.frame_idx.max() < bad.length and fr.thumb_idx.max() < bad.length

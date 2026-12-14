@@ -164,7 +164,7 @@ faults:
     mild: {dropped_frames: 1}
     medium: {dropped_frames: 5}
     severe: {dropped_frames: 25}
-  camera_desync:            # -> timing
+  camera_desync:            # -> timing; one camera runs late by offset_s (episode trimmed, no held frames)
     mild: {offset_s: 0.3}
     medium: {offset_s: 0.8}
     severe: {offset_s: 1.5}

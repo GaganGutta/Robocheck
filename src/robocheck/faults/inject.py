@@ -246,21 +246,37 @@ def camera_swap(ep: Episode, p: dict[str, Any], rng: np.random.Generator) -> dic
 
 
 def camera_desync(ep: Episode, p: dict[str, Any], rng: np.random.Generator) -> dict[str, Any]:
-    """One camera's frames arrive late by a fixed offset: frame i shows what frame i-k showed."""
+    """One camera runs late by a fixed offset: at every step it shows what it saw k frames earlier.
+
+    Nothing is held or repeated. The episode is trimmed instead: the robot data and the other
+    cameras lose their first k frames, the late camera loses its last k frames, and times and
+    indices are re-based so the episode still starts at its original start time. Every stream
+    keeps its own frame-to-frame content, so only the lag between streams changes (and the
+    episode gets k frames shorter).
+    """
     cam = _pick_camera(ep, rng)
-    fr = ep.frames[cam]
+    n = ep.length
     k = int(round(float(p["offset_s"]) * ep.fps))
-    n = len(fr.stat_idx)
-    if 0 < k < n:
-        for f in ("stat_mean", "stat_std", "stat_diff", "stat_lap", "stat_lap_blur"):
-            arr = getattr(fr, f)
-            arr[:] = np.concatenate([np.repeat(arr[:1], k, axis=0), arr[:-k]])
-        fr.stat_diff[:k] = 0.0  # the held first frame does not change
-    step = float(np.median(np.diff(fr.frame_idx))) if len(fr.frame_idx) > 1 else 1.0
-    kc = int(round(k / step))
-    if 0 < kc < len(fr.gray):
-        fr.gray[:] = np.concatenate([np.repeat(fr.gray[:1], kc, axis=0), fr.gray[:-kc]])
-    return {"camera": cam, "offset_frames": k}
+    if not 0 < k < n - 2:
+        return {"camera": cam, "offset_frames": 0}
+    t0, f0 = ep.timestamps[0], ep.frame_index[0]
+    _drop_rows(ep, 0, k)
+    ep.timestamps = ep.timestamps - (ep.timestamps[0] - t0)
+    ep.frame_index = ep.frame_index - (ep.frame_index[0] - f0)
+    half = 0.5 / ep.fps
+    for name, fr in ep.frames.items():
+        lo, hi = (0, n - k) if name == cam else (k, n)
+        m = (fr.frame_idx >= lo) & (fr.frame_idx < hi)
+        fr.gray, fr.frame_idx = fr.gray[m], fr.frame_idx[m] - lo
+        tm = (fr.thumb_idx >= lo) & (fr.thumb_idx < hi)
+        fr.thumbs, fr.thumb_idx = fr.thumbs[tm], fr.thumb_idx[tm] - lo
+        pm = (fr.pts >= lo / ep.fps - half) & (fr.pts < hi / ep.fps - half)
+        fr.pts = fr.pts[pm] - lo / ep.fps
+        fr.select_stats((fr.stat_idx >= lo) & (fr.stat_idx < hi))
+        fr.stat_idx = fr.stat_idx - lo
+        if len(fr.stat_diff) > 1:
+            fr.stat_diff[0] = fr.stat_diff[1]  # the first frame has no predecessor
+    return {"camera": cam, "offset_frames": k, "trimmed_frames": k}
 
 
 # ---------------------------------------------------------------- robot data faults
