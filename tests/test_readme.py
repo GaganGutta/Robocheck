@@ -77,3 +77,13 @@ def test_renderer_counts_verification_rows(tmp_path):
     assert (
         r.render("{{vcount:A:reward_flag=0}} {{vcount:A:reward_flag=0,confirmed=unclear}}") == "3 2"
     )
+
+
+def test_renderer_reads_fitted_state(tmp_path):
+    rep = tmp_path / "reports" / "x"
+    rep.mkdir(parents=True)
+    (rep / "results.json").write_text(json.dumps({"dataset": "x"}))
+    state = {"timing": {"sync_tolerance_s": {"cam_low": 2.0}}}
+    (rep / "fitted_state.json").write_text(json.dumps(state))
+    r = Renderer(Config({}, tmp_path), {"A": rep}, tmp_path / "docs")
+    assert r.render("{{fitted:A:timing.sync_tolerance_s.cam_low|.1f}}") == "2.0"

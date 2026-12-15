@@ -62,10 +62,17 @@ class TimingCheck(Check):
     def fit_begin(self, ctx) -> None:
         super().fit_begin(ctx)
         self._lags: dict[str, list[float]] = {}
+        self._estimates: dict[str, dict[str, list[float]]] = {}
         self.sync_tol: dict[str, float] = {}
 
     def camera_lags(self, ep: Episode) -> dict[str, tuple[float, float]]:
         """Per camera: (|lag| in seconds, correlation at that lag)."""
+        return {
+            cam: (abs(lag) * step_s, c) for cam, (lag, step_s, c) in self._lag_steps(ep).items()
+        }
+
+    def _lag_steps(self, ep: Episode) -> dict[str, tuple[int, float, float]]:
+        """Per camera: (signed lag in windows, window length in seconds, correlation)."""
         max_lag_s = float(self.cfg.get("max_lag_s", 2.0))
         win = max(1, int(round(float(self.cfg.get("sync_window_s", 0.1)) * ep.fps)))
         n_win = int(np.ceil(len(ep.timestamps) / win))
@@ -80,14 +87,19 @@ class TimingCheck(Check):
             motion = window_means(fr.stat_diff, fr.stat_idx, n_win, win)
             ok = np.isfinite(speed) & np.isfinite(motion)
             lag, c = best_lag(speed[ok], motion[ok], int(round(max_lag_s / step_s)))
-            out[cam] = (abs(lag) * step_s, c)
+            out[cam] = (lag, step_s, c)
         return out
 
     def fit_observe(self, ep: Episode) -> None:
         min_corr = float(self.cfg.get("sync_min_corr", 0.2))
-        for cam, (lag_s, c) in self.camera_lags(ep).items():
+        for cam, (lag, step_s, c) in self._lag_steps(ep).items():
             if c >= min_corr:
-                self._lags.setdefault(cam, []).append(lag_s)
+                self._lags.setdefault(cam, []).append(abs(lag) * step_s)
+            # every estimate, kept or not, for the report: signed lag (positive: the image
+            # moves after the joints) and the correlation at that lag
+            est = self._estimates.setdefault(cam, {"lag_s": [], "corr": []})
+            est["lag_s"].append(round(lag * step_s, 4))
+            est["corr"].append(round(float(c), 4))
 
     def fit_end(self) -> None:
         base = float(self.cfg.get("sync_tolerance_s", 0.25))
@@ -96,7 +108,34 @@ class TimingCheck(Check):
             self.sync_tol[cam] = max(base, float(np.percentile(lags, q)))
 
     def fitted_state(self) -> dict[str, Any]:
-        return {"sync_tolerance_s": self.sync_tol}
+        max_lag_s = float(self.cfg.get("max_lag_s", 2.0))
+        min_corr = float(self.cfg.get("sync_min_corr", 0.2))
+        summary = {}
+        for cam, est in getattr(self, "_estimates", {}).items():
+            lag, c = np.abs(np.asarray(est["lag_s"])), np.asarray(est["corr"])
+            used = c >= min_corr
+            edge = lag >= max_lag_s - 1e-6
+            summary[cam] = {
+                "n": int(len(lag)),
+                "n_used": int(used.sum()),
+                "frac_used": round(float(used.mean()), 4) if len(lag) else 0.0,
+                "n_used_at_edge": int((used & edge).sum()),
+                "frac_used_at_edge": round(float((used & edge).sum() / max(used.sum(), 1)), 4),
+                "median_abs_lag_used_s": round(float(np.median(lag[used])), 3)
+                if used.any()
+                else 0.0,
+                "median_corr": round(float(np.median(c)), 3) if len(c) else 0.0,
+                "median_corr_at_edge": round(float(np.median(c[used & edge])), 3)
+                if (used & edge).any()
+                else 0.0,
+            }
+        return {
+            "sync_tolerance_s": self.sync_tol,
+            "sync_search_s": max_lag_s,
+            "sync_min_corr": min_corr,
+            "sync_summary": summary,
+            "sync_estimates": getattr(self, "_estimates", {}),
+        }
 
     def run(self, ep: Episode) -> CheckResult:
         gap_factor = float(self.cfg.get("gap_factor", 1.5))

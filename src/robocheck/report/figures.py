@@ -136,6 +136,47 @@ def pr_curves(
     plt.close(fig)
 
 
+def sync_lags(state: dict[str, Any], path: Path, title: str) -> None:
+    """Every clean tuning lag estimate per camera: signed lag against its correlation.
+
+    Filled dots are the estimates the timing fit kept (correlation at least the minimum), hollow
+    dots the ones it ignored. Dashed lines: the minimum correlation and the camera's fitted
+    tolerance on either side of zero.
+    """
+    est = state.get("sync_estimates", {})
+    if not est:
+        return
+    cams = sorted(est)
+    edge, min_c = float(state["sync_search_s"]), float(state["sync_min_corr"])
+    fig, axes = plt.subplots(1, len(cams), figsize=(3.2 * len(cams), 3.0), sharey=True)
+    axes = np.atleast_1d(axes)
+    for ax, cam in zip(axes, cams, strict=True):
+        _style(ax)
+        lag, c = np.asarray(est[cam]["lag_s"]), np.asarray(est[cam]["corr"])
+        used = c >= min_c
+        ax.scatter(lag[~used], c[~used], s=16, facecolors="none", edgecolors=REFERENCE, lw=0.8)
+        ax.scatter(lag[used], c[used], s=16, color=SERIES, edgecolors="white", lw=0.5)
+        ax.axhline(min_c, color=REFERENCE, ls="--", lw=1)
+        tol = state.get("sync_tolerance_s", {}).get(cam)
+        if tol is not None:
+            for x in (-tol, tol):
+                ax.axvline(x, color=FLAG, ls="--", lw=1)
+        ax.set_xlim(-edge * 1.08, edge * 1.08)
+        at_edge = int((used & (np.abs(lag) >= edge - 1e-6)).sum())
+        ax.set_title(
+            f"{cam}\n{int(used.sum())} kept of {len(lag)}, {at_edge} kept at the edge",
+            fontsize=8,
+            color=TEXT,
+            loc="left",
+        )
+        ax.set_xlabel("lag of image motion behind joint speed (s)", fontsize=8, color=TEXT_2)
+    axes[0].set_ylabel("correlation at that lag", fontsize=8, color=TEXT_2)
+    fig.suptitle(title, fontsize=10, color=TEXT, x=0.01, ha="left")
+    fig.tight_layout()
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
+
+
 def slice_dots(rows: list[dict[str, Any]], path: Path, title: str) -> None:
     """Dot plus 95% interval per flagged slice, against the check's overall value."""
     if not rows:

@@ -305,6 +305,12 @@ def write_report(
             fig_dir / "slice_callouts.png",
             f"{spec.name}: slices that do much worse than the whole",
         )
+    timing_state = out["fitted"].get("timing", {})
+    figures.sync_lags(
+        timing_state,
+        fig_dir / "sync_lags.png",
+        f"{spec.name}: camera sync lag estimates on clean tuning episodes",
+    )
     res["strips"] = failure_strips(cfg, out, checks, fig_dir)
     timings["report_s"] = time.perf_counter() - t0
     res["timings"] = {k: round(v, 1) for k, v in timings.items()}

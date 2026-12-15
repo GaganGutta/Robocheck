@@ -9,6 +9,7 @@ Placeholders:
   {{cfg:path.to.value|fmt}} value from checks.yaml
   {{bench:A:path|fmt}}      value from reports/bench/<dataset of A>.json
   {{cache:A:path|fmt}}      value from the decode cache manifest of A's dataset
+  {{fitted:A:path|fmt}}     value from A's fitted_state.json (baselines fitted on tuning data)
   {{table:A:name}}          a generated table (see TABLES)
   {{figure:A:file}}         copy reports/<A>/figures/<file> to docs/figures/<A>/ and link it
   {{strips:A}}              every failure strip of A, with captions
@@ -82,6 +83,10 @@ class Renderer:
     def bench(self, alias: str) -> dict[str, Any]:
         name = self.results[alias]["dataset"]
         path = self.cfg.reports_root / "bench" / f"{name}.json"
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def fitted(self, alias: str) -> dict[str, Any]:
+        path = self.reports[alias] / "fitted_state.json"
         return json.loads(path.read_text(encoding="utf-8"))
 
     def cache(self, alias: str) -> dict[str, Any]:
@@ -166,6 +171,8 @@ class Renderer:
             return _fmt(_get(self.bench(parts[1]), parts[2]), fmt)
         if kind == "cache":
             return _fmt(_get(self.cache(parts[1]), parts[2]), fmt)
+        if kind == "fitted":
+            return _fmt(_get(self.fitted(parts[1]), parts[2]), fmt)
         if kind in self.results:
             return _fmt(_get(self.results[kind], parts[1]), fmt)
         raise KeyError(f"unknown placeholder {{{{{token}}}}}")
