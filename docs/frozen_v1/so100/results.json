@@ -1,0 +1,3174 @@
+{
+ "dataset": "so100",
+ "description": "SO-100 single-arm teleoperation, 3 tasks (pick and place, stacking, sorting), recorded by Hugging Face. Clean test set (set C): run once with the checks frozen at tag frozen-v1, nothing changed afterwards.",
+ "repos": [
+  "lerobot/svla_so100_pickplace",
+  "lerobot/svla_so100_stacking",
+  "lerobot/svla_so100_sorting"
+ ],
+ "revisions": {
+  "lerobot/svla_so100_pickplace": "728583b5eaf9e739a7f119e2def466fa1d552402",
+  "lerobot/svla_so100_stacking": "933bcc61148b1b560d1a13753b47eac54a085561",
+  "lerobot/svla_so100_sorting": "13870ca969084d8ce4d8a0391b06cead78e804ba"
+ },
+ "disabled_checks": [],
+ "n_episodes": 158,
+ "n_tune": 79,
+ "n_heldout": 79,
+ "hours_total": 0.725,
+ "tasks": {
+  "Pick up the cube and place it in the box.": 50,
+  "Put the red cube in the right box and the blue cube in the left box.": 52,
+  "Put the red cube on top of the blue cube.": 56
+ },
+ "thresholds": {
+  "blank": {
+   "default": 0.0,
+   "rule": "clean_fpr",
+   "tuned": 0.0,
+   "tune_flag_rate": 0.0
+  },
+  "frozen": {
+   "default": 0.3,
+   "rule": "clean_fpr",
+   "tuned": 0.03333333333333333,
+   "tune_flag_rate": 0.0
+  },
+  "blur": {
+   "default": 0.1,
+   "rule": "clean_fpr",
+   "tuned": 0.0,
+   "tune_flag_rate": 0.0
+  },
+  "motion_mismatch": {
+   "default": 0.1,
+   "rule": "clean_fpr",
+   "tuned": 0.04285714285714286,
+   "tune_flag_rate": 0.01282051282051282
+  },
+  "timing": {
+   "default": 0.05,
+   "rule": "clean_fpr",
+   "tuned": 2.4954477945600406e-05,
+   "tune_flag_rate": 0.012658227848101266
+  },
+  "camera_drift": {
+   "default": 4.0,
+   "rule": "clean_fpr",
+   "tuned": 22.341114147597484,
+   "tune_flag_rate": 0.012658227848101266
+  },
+  "idle": {
+   "default": 0.6,
+   "rule": "clean_fpr",
+   "tuned": 1.0,
+   "tune_flag_rate": 0.0
+  },
+  "sensor": {
+   "default": 1.0,
+   "rule": "clean_fpr",
+   "tuned": 0.7518796992481213,
+   "tune_flag_rate": 0.012658227848101266
+  }
+ },
+ "bootstrap_resamples": 2000,
+ "ci_level": 0.95,
+ "synthetic": {
+  "blank": {
+   "faults": [
+    "black"
+   ],
+   "pooled": {
+    "mild": {
+     "precision": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 60
+     },
+     "recall": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 60
+     },
+     "f1": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 60
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "n_injected": 60,
+     "n_clean": 60
+    },
+    "medium": {
+     "precision": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 60
+     },
+     "recall": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 60
+     },
+     "f1": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 60
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "n_injected": 60,
+     "n_clean": 60
+    },
+    "severe": {
+     "precision": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 60
+     },
+     "recall": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 60
+     },
+     "f1": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 60
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "n_injected": 60,
+     "n_clean": 60
+    },
+    "all": {
+     "precision": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 77
+     },
+     "recall": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 77
+     },
+     "f1": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 77
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 77
+     },
+     "n_injected": 180,
+     "n_clean": 77
+    }
+   },
+   "by_fault": {
+    "black": {
+     "mild": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "medium": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "severe": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     }
+    }
+   }
+  },
+  "frozen": {
+   "faults": [
+    "frozen"
+   ],
+   "pooled": {
+    "mild": {
+     "precision": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 60
+     },
+     "recall": {
+      "value": 0.7,
+      "low": 0.5833333333333334,
+      "high": 0.8166666666666667,
+      "n": 60
+     },
+     "f1": {
+      "value": 0.8235294117647058,
+      "low": 0.7368421052631579,
+      "high": 0.8990825688073395,
+      "n": 60
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "n_injected": 60,
+     "n_clean": 60
+    },
+    "medium": {
+     "precision": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 60
+     },
+     "recall": {
+      "value": 0.8666666666666667,
+      "low": 0.7666666666666667,
+      "high": 0.95,
+      "n": 60
+     },
+     "f1": {
+      "value": 0.9285714285714286,
+      "low": 0.8679245283018868,
+      "high": 0.9743589743589743,
+      "n": 60
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "n_injected": 60,
+     "n_clean": 60
+    },
+    "severe": {
+     "precision": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 60
+     },
+     "recall": {
+      "value": 0.95,
+      "low": 0.8833333333333333,
+      "high": 1.0,
+      "n": 60
+     },
+     "f1": {
+      "value": 0.9743589743589743,
+      "low": 0.9380530973451328,
+      "high": 1.0,
+      "n": 60
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "n_injected": 60,
+     "n_clean": 60
+    },
+    "all": {
+     "precision": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 76
+     },
+     "recall": {
+      "value": 0.8388888888888889,
+      "low": 0.7765942588850588,
+      "high": 0.8932733350072185,
+      "n": 76
+     },
+     "f1": {
+      "value": 0.9123867069486404,
+      "low": 0.8742505554927881,
+      "high": 0.9436284936495015,
+      "n": 76
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 76
+     },
+     "n_injected": 180,
+     "n_clean": 76
+    }
+   },
+   "by_fault": {
+    "frozen": {
+     "mild": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.7,
+       "low": 0.5833333333333334,
+       "high": 0.8166666666666667,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.8235294117647058,
+       "low": 0.7368421052631579,
+       "high": 0.8990825688073395,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "medium": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.8666666666666667,
+       "low": 0.7666666666666667,
+       "high": 0.95,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.9285714285714286,
+       "low": 0.8679245283018868,
+       "high": 0.9743589743589743,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "severe": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.95,
+       "low": 0.8833333333333333,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.9743589743589743,
+       "low": 0.9380530973451328,
+       "high": 1.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     }
+    }
+   }
+  },
+  "blur": {
+   "faults": [
+    "blur"
+   ],
+   "pooled": {
+    "mild": {
+     "precision": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 60
+     },
+     "recall": {
+      "value": 0.5166666666666667,
+      "low": 0.38333333333333336,
+      "high": 0.65,
+      "n": 60
+     },
+     "f1": {
+      "value": 0.6813186813186813,
+      "low": 0.5542168674698795,
+      "high": 0.7878787878787878,
+      "n": 60
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "n_injected": 60,
+     "n_clean": 60
+    },
+    "medium": {
+     "precision": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 60
+     },
+     "recall": {
+      "value": 0.45,
+      "low": 0.3333333333333333,
+      "high": 0.5666666666666667,
+      "n": 60
+     },
+     "f1": {
+      "value": 0.6206896551724138,
+      "low": 0.5,
+      "high": 0.723404255319149,
+      "n": 60
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "n_injected": 60,
+     "n_clean": 60
+    },
+    "severe": {
+     "precision": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 60
+     },
+     "recall": {
+      "value": 0.4166666666666667,
+      "low": 0.3,
+      "high": 0.55,
+      "n": 60
+     },
+     "f1": {
+      "value": 0.5882352941176471,
+      "low": 0.46153846153846156,
+      "high": 0.7096774193548387,
+      "n": 60
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "n_injected": 60,
+     "n_clean": 60
+    },
+    "all": {
+     "precision": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 78
+     },
+     "recall": {
+      "value": 0.46111111111111114,
+      "low": 0.3804211197473889,
+      "high": 0.5423728813559322,
+      "n": 78
+     },
+     "f1": {
+      "value": 0.6311787072243346,
+      "low": 0.5511667569893844,
+      "high": 0.7032967032967034,
+      "n": 78
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 78
+     },
+     "n_injected": 180,
+     "n_clean": 78
+    }
+   },
+   "by_fault": {
+    "blur": {
+     "mild": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.5166666666666667,
+       "low": 0.38333333333333336,
+       "high": 0.65,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.6813186813186813,
+       "low": 0.5542168674698795,
+       "high": 0.7878787878787878,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "medium": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.45,
+       "low": 0.3333333333333333,
+       "high": 0.5666666666666667,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.6206896551724138,
+       "low": 0.5,
+       "high": 0.723404255319149,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "severe": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.4166666666666667,
+       "low": 0.3,
+       "high": 0.55,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.5882352941176471,
+       "low": 0.46153846153846156,
+       "high": 0.7096774193548387,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     }
+    }
+   }
+  },
+  "motion_mismatch": {
+   "faults": [
+    "actions_zeroed",
+    "actions_shuffled"
+   ],
+   "pooled": {
+    "mild": {
+     "precision": {
+      "value": 0.9871794871794872,
+      "low": 0.961038961038961,
+      "high": 1.0,
+      "n": 75
+     },
+     "recall": {
+      "value": 0.6416666666666667,
+      "low": 0.5714285714285714,
+      "high": 0.7107438016528925,
+      "n": 75
+     },
+     "f1": {
+      "value": 0.7777777777777778,
+      "low": 0.7241379310344828,
+      "high": 0.8252427184466019,
+      "n": 75
+     },
+     "fpr": {
+      "value": 0.013333333333333334,
+      "low": 0.0,
+      "high": 0.04,
+      "n": 75
+     },
+     "n_injected": 120,
+     "n_clean": 75
+    },
+    "medium": {
+     "precision": {
+      "value": 0.9915254237288136,
+      "low": 0.9739130434782609,
+      "high": 1.0,
+      "n": 74
+     },
+     "recall": {
+      "value": 0.975,
+      "low": 0.9464285714285714,
+      "high": 1.0,
+      "n": 74
+     },
+     "f1": {
+      "value": 0.9831932773109243,
+      "low": 0.9658045977011495,
+      "high": 0.9959183673469387,
+      "n": 74
+     },
+     "fpr": {
+      "value": 0.013513513513513514,
+      "low": 0.0,
+      "high": 0.04054054054054054,
+      "n": 74
+     },
+     "n_injected": 120,
+     "n_clean": 74
+    },
+    "severe": {
+     "precision": {
+      "value": 0.9916666666666667,
+      "low": 0.974570838765754,
+      "high": 1.0,
+      "n": 76
+     },
+     "recall": {
+      "value": 0.9916666666666667,
+      "low": 0.9741379310344828,
+      "high": 1.0,
+      "n": 76
+     },
+     "f1": {
+      "value": 0.9916666666666667,
+      "low": 0.9790750842999135,
+      "high": 1.0,
+      "n": 76
+     },
+     "fpr": {
+      "value": 0.013157894736842105,
+      "low": 0.0,
+      "high": 0.039473684210526314,
+      "n": 76
+     },
+     "n_injected": 120,
+     "n_clean": 76
+    },
+    "all": {
+     "precision": {
+      "value": 0.9968152866242038,
+      "low": 0.9902589470789797,
+      "high": 1.0,
+      "n": 79
+     },
+     "recall": {
+      "value": 0.8694444444444445,
+      "low": 0.8399885386819484,
+      "high": 0.8974393530997304,
+      "n": 79
+     },
+     "f1": {
+      "value": 0.9287833827893175,
+      "low": 0.9117647058823529,
+      "high": 0.9444465267366317,
+      "n": 79
+     },
+     "fpr": {
+      "value": 0.012658227848101266,
+      "low": 0.0,
+      "high": 0.0379746835443038,
+      "n": 79
+     },
+     "n_injected": 360,
+     "n_clean": 79
+    }
+   },
+   "by_fault": {
+    "actions_zeroed": {
+     "mild": {
+      "precision": {
+       "value": 0.9836065573770492,
+       "low": 0.9523809523809523,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.9917355371900827,
+       "low": 0.975609756097561,
+       "high": 1.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.016666666666666666,
+       "low": 0.0,
+       "high": 0.05,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "medium": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "severe": {
+      "precision": {
+       "value": 0.9836065573770492,
+       "low": 0.9523809523809523,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.9917355371900827,
+       "low": 0.975609756097561,
+       "high": 1.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.016666666666666666,
+       "low": 0.0,
+       "high": 0.05,
+       "n": 60
+      },
+      "n_injected": 60
+     }
+    },
+    "actions_shuffled": {
+     "mild": {
+      "precision": {
+       "value": 0.9444444444444444,
+       "low": 0.8333333333333334,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.2833333333333333,
+       "low": 0.16666666666666666,
+       "high": 0.4,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.4358974358974359,
+       "low": 0.2857142857142857,
+       "high": 0.5714285714285714,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.016666666666666666,
+       "low": 0.0,
+       "high": 0.05,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "medium": {
+      "precision": {
+       "value": 0.9827586206896551,
+       "low": 0.9482758620689655,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.95,
+       "low": 0.8833333333333333,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.9661016949152542,
+       "low": 0.9298245614035088,
+       "high": 0.9917355371900827,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.016666666666666666,
+       "low": 0.0,
+       "high": 0.05,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "severe": {
+      "precision": {
+       "value": 0.9833333333333333,
+       "low": 0.9508196721311475,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.9833333333333333,
+       "low": 0.95,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.9833333333333333,
+       "low": 0.9572649572649573,
+       "high": 1.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.016666666666666666,
+       "low": 0.0,
+       "high": 0.05,
+       "n": 60
+      },
+      "n_injected": 60
+     }
+    }
+   }
+  },
+  "timing": {
+   "faults": [
+    "timestamp_gap",
+    "camera_desync"
+   ],
+   "pooled": {
+    "mild": {
+     "precision": {
+      "value": 0.9652173913043478,
+      "low": 0.9292035398230089,
+      "high": 0.9915983893557423,
+      "n": 74
+     },
+     "recall": {
+      "value": 0.925,
+      "low": 0.875,
+      "high": 0.967741935483871,
+      "n": 74
+     },
+     "f1": {
+      "value": 0.9446808510638298,
+      "low": 0.9124383539493897,
+      "high": 0.9714285714285714,
+      "n": 74
+     },
+     "fpr": {
+      "value": 0.05405405405405406,
+      "low": 0.013513513513513514,
+      "high": 0.10810810810810811,
+      "n": 74
+     },
+     "n_injected": 120,
+     "n_clean": 74
+    },
+    "medium": {
+     "precision": {
+      "value": 0.9672131147540983,
+      "low": 0.9338842975206612,
+      "high": 0.9918032786885246,
+      "n": 76
+     },
+     "recall": {
+      "value": 0.9833333333333333,
+      "low": 0.9576271186440678,
+      "high": 1.0,
+      "n": 76
+     },
+     "f1": {
+      "value": 0.9752066115702479,
+      "low": 0.9547278338945006,
+      "high": 0.991869918699187,
+      "n": 76
+     },
+     "fpr": {
+      "value": 0.05263157894736842,
+      "low": 0.013157894736842105,
+      "high": 0.10526315789473684,
+      "n": 76
+     },
+     "n_injected": 120,
+     "n_clean": 76
+    },
+    "severe": {
+     "precision": {
+      "value": 0.9596774193548387,
+      "low": 0.9242295839753467,
+      "high": 0.9916683884297521,
+      "n": 76
+     },
+     "recall": {
+      "value": 0.9916666666666667,
+      "low": 0.9741379310344828,
+      "high": 1.0,
+      "n": 76
+     },
+     "f1": {
+      "value": 0.9754098360655737,
+      "low": 0.9547325102880658,
+      "high": 0.9918032786885246,
+      "n": 76
+     },
+     "fpr": {
+      "value": 0.06578947368421052,
+      "low": 0.013157894736842105,
+      "high": 0.13157894736842105,
+      "n": 76
+     },
+     "n_injected": 120,
+     "n_clean": 76
+    },
+    "all": {
+     "precision": {
+      "value": 0.9858356940509915,
+      "low": 0.9731849141366568,
+      "high": 0.9971266426242466,
+      "n": 79
+     },
+     "recall": {
+      "value": 0.9666666666666667,
+      "low": 0.9419849328905281,
+      "high": 0.9864130434782609,
+      "n": 79
+     },
+     "f1": {
+      "value": 0.9761570827489481,
+      "low": 0.9623149236192715,
+      "high": 0.9876543209876543,
+      "n": 79
+     },
+     "fpr": {
+      "value": 0.06329113924050633,
+      "low": 0.012658227848101266,
+      "high": 0.11392405063291139,
+      "n": 79
+     },
+     "n_injected": 360,
+     "n_clean": 79
+    }
+   },
+   "by_fault": {
+    "timestamp_gap": {
+     "mild": {
+      "precision": {
+       "value": 0.967741935483871,
+       "low": 0.9230769230769231,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.9836065573770492,
+       "low": 0.96,
+       "high": 1.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.03333333333333333,
+       "low": 0.0,
+       "high": 0.08333333333333333,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "medium": {
+      "precision": {
+       "value": 0.9523809523809523,
+       "low": 0.9090909090909091,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.975609756097561,
+       "low": 0.9523809523809523,
+       "high": 1.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.05,
+       "low": 0.0,
+       "high": 0.1,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "severe": {
+      "precision": {
+       "value": 0.9375,
+       "low": 0.8823529411764706,
+       "high": 0.9836065573770492,
+       "n": 60
+      },
+      "recall": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.967741935483871,
+       "low": 0.9375,
+       "high": 0.9917355371900827,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.06666666666666667,
+       "low": 0.016666666666666666,
+       "high": 0.13333333333333333,
+       "n": 60
+      },
+      "n_injected": 60
+     }
+    },
+    "camera_desync": {
+     "mild": {
+      "precision": {
+       "value": 0.9272727272727272,
+       "low": 0.864406779661017,
+       "high": 0.9818262987012987,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.85,
+       "low": 0.75,
+       "high": 0.9333333333333333,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.8869565217391304,
+       "low": 0.822429906542056,
+       "high": 0.9411764705882353,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.06666666666666667,
+       "low": 0.016666666666666666,
+       "high": 0.13333333333333333,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "medium": {
+      "precision": {
+       "value": 0.9508196721311475,
+       "low": 0.8954828132066939,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.9666666666666667,
+       "low": 0.9166666666666666,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.9586776859504132,
+       "low": 0.921875,
+       "high": 0.9915966386554622,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.05,
+       "low": 0.0,
+       "high": 0.11666666666666667,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "severe": {
+      "precision": {
+       "value": 0.9516129032258065,
+       "low": 0.9032258064516129,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.9833333333333333,
+       "low": 0.95,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.9672131147540983,
+       "low": 0.9354838709677419,
+       "high": 0.9917355371900827,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.05,
+       "low": 0.0,
+       "high": 0.1,
+       "n": 60
+      },
+      "n_injected": 60
+     }
+    }
+   }
+  },
+  "camera_drift": {
+   "faults": [
+    "camera_shift",
+    "camera_swap"
+   ],
+   "pooled": {
+    "mild": {
+     "precision": {
+      "value": NaN,
+      "low": NaN,
+      "high": NaN,
+      "n": 60
+     },
+     "recall": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "f1": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "n_injected": 60,
+     "n_clean": 60
+    },
+    "medium": {
+     "precision": {
+      "value": NaN,
+      "low": NaN,
+      "high": NaN,
+      "n": 60
+     },
+     "recall": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "f1": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "n_injected": 60,
+     "n_clean": 60
+    },
+    "severe": {
+     "precision": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 73
+     },
+     "recall": {
+      "value": 0.6,
+      "low": 0.5378151260504201,
+      "high": 0.6608695652173913,
+      "n": 73
+     },
+     "f1": {
+      "value": 0.75,
+      "low": 0.6994535519125683,
+      "high": 0.7958115183246073,
+      "n": 73
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 73
+     },
+     "n_injected": 120,
+     "n_clean": 73
+    },
+    "all": {
+     "precision": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 78
+     },
+     "recall": {
+      "value": 0.3,
+      "low": 0.26609442060085836,
+      "high": 0.33613534775612375,
+      "n": 78
+     },
+     "f1": {
+      "value": 0.46153846153846156,
+      "low": 0.42033898305084744,
+      "high": 0.5031456555702439,
+      "n": 78
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 78
+     },
+     "n_injected": 240,
+     "n_clean": 78
+    }
+   },
+   "by_fault": {
+    "camera_shift": {
+     "mild": {
+      "precision": {
+       "value": NaN,
+       "low": NaN,
+       "high": NaN,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "medium": {
+      "precision": {
+       "value": NaN,
+       "low": NaN,
+       "high": NaN,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "severe": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.2,
+       "low": 0.1,
+       "high": 0.3004166666666644,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.3333333333333333,
+       "low": 0.18181818181818182,
+       "high": 0.46202531645569356,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     }
+    },
+    "camera_swap": {
+     "severe": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     }
+    }
+   }
+  },
+  "idle": {
+   "faults": [
+    "truncation"
+   ],
+   "pooled": {
+    "mild": {
+     "precision": {
+      "value": NaN,
+      "low": NaN,
+      "high": NaN,
+      "n": 60
+     },
+     "recall": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "f1": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "n_injected": 60,
+     "n_clean": 60
+    },
+    "medium": {
+     "precision": {
+      "value": NaN,
+      "low": NaN,
+      "high": NaN,
+      "n": 60
+     },
+     "recall": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "f1": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "n_injected": 60,
+     "n_clean": 60
+    },
+    "severe": {
+     "precision": {
+      "value": NaN,
+      "low": NaN,
+      "high": NaN,
+      "n": 60
+     },
+     "recall": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "f1": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 60
+     },
+     "n_injected": 60,
+     "n_clean": 60
+    },
+    "all": {
+     "precision": {
+      "value": NaN,
+      "low": NaN,
+      "high": NaN,
+      "n": 78
+     },
+     "recall": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 78
+     },
+     "f1": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 78
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 78
+     },
+     "n_injected": 180,
+     "n_clean": 78
+    }
+   },
+   "by_fault": {
+    "truncation": {
+     "mild": {
+      "precision": {
+       "value": NaN,
+       "low": NaN,
+       "high": NaN,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "medium": {
+      "precision": {
+       "value": NaN,
+       "low": NaN,
+       "high": NaN,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "severe": {
+      "precision": {
+       "value": NaN,
+       "low": NaN,
+       "high": NaN,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     }
+    }
+   }
+  },
+  "sensor": {
+   "faults": [
+    "sensor_nan",
+    "sensor_spike",
+    "sensor_flatline",
+    "sensor_clip"
+   ],
+   "pooled": {
+    "mild": {
+     "precision": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 78
+     },
+     "recall": {
+      "value": 0.38333333333333336,
+      "low": 0.33739837398373984,
+      "high": 0.4316309987029831,
+      "n": 78
+     },
+     "f1": {
+      "value": 0.5542168674698795,
+      "low": 0.5045592705167173,
+      "high": 0.6029919695003244,
+      "n": 78
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 78
+     },
+     "n_injected": 240,
+     "n_clean": 78
+    },
+    "medium": {
+     "precision": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 79
+     },
+     "recall": {
+      "value": 0.8458333333333333,
+      "low": 0.7991798991700392,
+      "high": 0.8893617021276595,
+      "n": 79
+     },
+     "f1": {
+      "value": 0.9164785553047404,
+      "low": 0.8883824230545108,
+      "high": 0.9414414414414415,
+      "n": 79
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 79
+     },
+     "n_injected": 240,
+     "n_clean": 79
+    },
+    "severe": {
+     "precision": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 77
+     },
+     "recall": {
+      "value": 0.9708333333333333,
+      "low": 0.9369747899159664,
+      "high": 0.9956331877729258,
+      "n": 77
+     },
+     "f1": {
+      "value": 0.985200845665962,
+      "low": 0.9674620390455532,
+      "high": 0.9978118161925602,
+      "n": 77
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 77
+     },
+     "n_injected": 240,
+     "n_clean": 77
+    },
+    "all": {
+     "precision": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 79
+     },
+     "recall": {
+      "value": 0.7333333333333333,
+      "low": 0.7020666764075589,
+      "high": 0.7638719947059862,
+      "n": 79
+     },
+     "f1": {
+      "value": 0.8461538461538461,
+      "low": 0.8249579009663948,
+      "high": 0.8661308721902052,
+      "n": 79
+     },
+     "fpr": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 79
+     },
+     "n_injected": 720,
+     "n_clean": 79
+    }
+   },
+   "by_fault": {
+    "sensor_nan": {
+     "mild": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "medium": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "severe": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     }
+    },
+    "sensor_spike": {
+     "mild": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.16666666666666666,
+       "low": 0.08333333333333333,
+       "high": 0.26666666666666666,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.2857142857142857,
+       "low": 0.15384615384615385,
+       "high": 0.42105263157894735,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "medium": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.9833333333333333,
+       "low": 0.95,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.9915966386554622,
+       "low": 0.9743589743589743,
+       "high": 1.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "severe": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.9666666666666667,
+       "low": 0.9166666666666666,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.9830508474576272,
+       "low": 0.9565217391304348,
+       "high": 1.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     }
+    },
+    "sensor_flatline": {
+     "mild": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.2833333333333333,
+       "low": 0.18333333333333332,
+       "high": 0.4,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.44155844155844154,
+       "low": 0.30985915492957744,
+       "high": 0.5714285714285714,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "medium": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.7833333333333333,
+       "low": 0.6666666666666666,
+       "high": 0.8833333333333333,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.8785046728971962,
+       "low": 0.8,
+       "high": 0.9380530973451328,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "severe": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.9666666666666667,
+       "low": 0.9166666666666666,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.9830508474576272,
+       "low": 0.9565217391304348,
+       "high": 1.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     }
+    },
+    "sensor_clip": {
+     "mild": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.08333333333333333,
+       "low": 0.016666666666666666,
+       "high": 0.16666666666666666,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.15384615384615385,
+       "low": 0.03278688524590164,
+       "high": 0.2857142857142857,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "medium": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.6166666666666667,
+       "low": 0.5,
+       "high": 0.7333333333333333,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.7628865979381443,
+       "low": 0.6666666666666666,
+       "high": 0.8461538461538461,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     },
+     "severe": {
+      "precision": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "n": 60
+      },
+      "recall": {
+       "value": 0.95,
+       "low": 0.8833333333333333,
+       "high": 1.0,
+       "n": 60
+      },
+      "f1": {
+       "value": 0.9743589743589743,
+       "low": 0.9380530973451328,
+       "high": 1.0,
+       "n": 60
+      },
+      "fpr": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 60
+      },
+      "n_injected": 60
+     }
+    }
+   }
+  }
+ },
+ "detected_by_any": {
+  "black": {
+   "mild": {
+    "any_check": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 1.0,
+     "blur": 0.383,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.017,
+     "sensor": 0.0,
+     "timing": 0.433
+    }
+   },
+   "medium": {
+    "any_check": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 1.0,
+     "blur": 0.583,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.017,
+     "sensor": 0.0,
+     "timing": 0.3
+    }
+   },
+   "severe": {
+    "any_check": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 1.0,
+     "blur": 0.567,
+     "camera_drift": 0.017,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.017,
+     "sensor": 0.0,
+     "timing": 0.383
+    }
+   }
+  },
+  "frozen": {
+   "mild": {
+    "any_check": {
+     "value": 0.7333333333333333,
+     "low": 0.6166666666666667,
+     "high": 0.85,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.7,
+     "idle": 0.0,
+     "motion_mismatch": 0.0,
+     "sensor": 0.0,
+     "timing": 0.1
+    }
+   },
+   "medium": {
+    "any_check": {
+     "value": 0.8666666666666667,
+     "low": 0.7666666666666667,
+     "high": 0.95,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.867,
+     "idle": 0.0,
+     "motion_mismatch": 0.017,
+     "sensor": 0.0,
+     "timing": 0.25
+    }
+   },
+   "severe": {
+    "any_check": {
+     "value": 0.9666666666666667,
+     "low": 0.9166666666666666,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.95,
+     "idle": 0.0,
+     "motion_mismatch": 0.217,
+     "sensor": 0.0,
+     "timing": 0.467
+    }
+   }
+  },
+  "blur": {
+   "mild": {
+    "any_check": {
+     "value": 0.5666666666666667,
+     "low": 0.43333333333333335,
+     "high": 0.6833333333333333,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.517,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.017,
+     "sensor": 0.0,
+     "timing": 0.067
+    }
+   },
+   "medium": {
+    "any_check": {
+     "value": 0.4666666666666667,
+     "low": 0.35,
+     "high": 0.5833333333333334,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.45,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.017,
+     "sensor": 0.0,
+     "timing": 0.033
+    }
+   },
+   "severe": {
+    "any_check": {
+     "value": 0.45,
+     "low": 0.3333333333333333,
+     "high": 0.5833333333333334,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.417,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.017,
+     "sensor": 0.0,
+     "timing": 0.067
+    }
+   }
+  },
+  "actions_zeroed": {
+   "mild": {
+    "any_check": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 1.0,
+     "sensor": 0.633,
+     "timing": 0.067
+    }
+   },
+   "medium": {
+    "any_check": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 1.0,
+     "sensor": 0.85,
+     "timing": 0.067
+    }
+   },
+   "severe": {
+    "any_check": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 1.0,
+     "sensor": 0.0,
+     "timing": 0.083
+    }
+   }
+  },
+  "actions_shuffled": {
+   "mild": {
+    "any_check": {
+     "value": 0.8666666666666667,
+     "low": 0.7666666666666667,
+     "high": 0.95,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.283,
+     "sensor": 0.817,
+     "timing": 0.067
+    }
+   },
+   "medium": {
+    "any_check": {
+     "value": 0.9833333333333333,
+     "low": 0.95,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.95,
+     "sensor": 0.967,
+     "timing": 0.05
+    }
+   },
+   "severe": {
+    "any_check": {
+     "value": 0.9833333333333333,
+     "low": 0.95,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.983,
+     "sensor": 0.967,
+     "timing": 0.05
+    }
+   }
+  },
+  "timestamp_gap": {
+   "mild": {
+    "any_check": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.017,
+     "sensor": 0.0,
+     "timing": 1.0
+    }
+   },
+   "medium": {
+    "any_check": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.033,
+     "sensor": 0.0,
+     "timing": 1.0
+    }
+   },
+   "severe": {
+    "any_check": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.1,
+     "sensor": 0.033,
+     "timing": 1.0
+    }
+   }
+  },
+  "camera_desync": {
+   "mild": {
+    "any_check": {
+     "value": 0.8666666666666667,
+     "low": 0.7666666666666667,
+     "high": 0.95,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.017,
+     "sensor": 0.0,
+     "timing": 0.85
+    }
+   },
+   "medium": {
+    "any_check": {
+     "value": 0.9833333333333333,
+     "low": 0.949583333333334,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.033,
+     "sensor": 0.0,
+     "timing": 0.967
+    }
+   },
+   "severe": {
+    "any_check": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.1,
+     "sensor": 0.0,
+     "timing": 0.983
+    }
+   }
+  },
+  "camera_shift": {
+   "mild": {
+    "any_check": {
+     "value": 0.05,
+     "low": 0.0,
+     "high": 0.11666666666666667,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.0,
+     "sensor": 0.0,
+     "timing": 0.05
+    }
+   },
+   "medium": {
+    "any_check": {
+     "value": 0.06666666666666667,
+     "low": 0.016666666666666666,
+     "high": 0.13333333333333333,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.0,
+     "sensor": 0.0,
+     "timing": 0.067
+    }
+   },
+   "severe": {
+    "any_check": {
+     "value": 0.25,
+     "low": 0.15,
+     "high": 0.36666666666666664,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.2,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.017,
+     "sensor": 0.0,
+     "timing": 0.067
+    }
+   }
+  },
+  "camera_swap": {
+   "severe": {
+    "any_check": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 1.0,
+     "camera_drift": 1.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.0,
+     "sensor": 0.0,
+     "timing": 0.067
+    }
+   }
+  },
+  "truncation": {
+   "mild": {
+    "any_check": {
+     "value": 0.2833333333333333,
+     "low": 0.16666666666666666,
+     "high": 0.4,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.017,
+     "sensor": 0.0,
+     "timing": 0.267
+    }
+   },
+   "medium": {
+    "any_check": {
+     "value": 0.35,
+     "low": 0.23333333333333334,
+     "high": 0.4666666666666667,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.017,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.033,
+     "sensor": 0.0,
+     "timing": 0.317
+    }
+   },
+   "severe": {
+    "any_check": {
+     "value": 0.5333333333333333,
+     "low": 0.4,
+     "high": 0.65,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.033,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.1,
+     "sensor": 0.0,
+     "timing": 0.483
+    }
+   }
+  },
+  "sensor_nan": {
+   "mild": {
+    "any_check": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.017,
+     "sensor": 1.0,
+     "timing": 0.35
+    }
+   },
+   "medium": {
+    "any_check": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.033,
+     "sensor": 1.0,
+     "timing": 0.433
+    }
+   },
+   "severe": {
+    "any_check": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.25,
+     "sensor": 1.0,
+     "timing": 0.4
+    }
+   }
+  },
+  "sensor_spike": {
+   "mild": {
+    "any_check": {
+     "value": 0.43333333333333335,
+     "low": 0.3,
+     "high": 0.55,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.017,
+     "sensor": 0.167,
+     "timing": 0.317
+    }
+   },
+   "medium": {
+    "any_check": {
+     "value": 0.9833333333333333,
+     "low": 0.95,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.0,
+     "sensor": 0.983,
+     "timing": 0.467
+    }
+   },
+   "severe": {
+    "any_check": {
+     "value": 0.9833333333333333,
+     "low": 0.95,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.7,
+     "sensor": 0.967,
+     "timing": 0.567
+    }
+   }
+  },
+  "sensor_flatline": {
+   "mild": {
+    "any_check": {
+     "value": 0.31666666666666665,
+     "low": 0.21666666666666667,
+     "high": 0.43333333333333335,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.0,
+     "sensor": 0.283,
+     "timing": 0.067
+    }
+   },
+   "medium": {
+    "any_check": {
+     "value": 0.8,
+     "low": 0.7,
+     "high": 0.9,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.033,
+     "sensor": 0.783,
+     "timing": 0.083
+    }
+   },
+   "severe": {
+    "any_check": {
+     "value": 0.9833333333333333,
+     "low": 0.95,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.183,
+     "sensor": 0.967,
+     "timing": 0.15
+    }
+   }
+  },
+  "sensor_clip": {
+   "mild": {
+    "any_check": {
+     "value": 0.13333333333333333,
+     "low": 0.05,
+     "high": 0.21666666666666667,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.017,
+     "sensor": 0.083,
+     "timing": 0.067
+    }
+   },
+   "medium": {
+    "any_check": {
+     "value": 0.6333333333333333,
+     "low": 0.5166666666666667,
+     "high": 0.75,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.017,
+     "sensor": 0.617,
+     "timing": 0.067
+    }
+   },
+   "severe": {
+    "any_check": {
+     "value": 0.9833333333333333,
+     "low": 0.95,
+     "high": 1.0,
+     "n": 60
+    },
+    "by_check": {
+     "blank": 0.0,
+     "blur": 0.0,
+     "camera_drift": 0.0,
+     "frozen": 0.0,
+     "idle": 0.0,
+     "motion_mismatch": 0.017,
+     "sensor": 0.95,
+     "timing": 0.067
+    }
+   }
+  }
+ },
+ "slices": {
+  "callouts": [
+   {
+    "check": "frozen",
+    "strength": "mild",
+    "metric": "recall",
+    "slice_kind": "task",
+    "slice": "Put the red cube on top of the blue cube.",
+    "n": 21,
+    "value": 0.38095238095238093,
+    "low": 0.19047619047619047,
+    "high": 0.5714285714285714,
+    "overall": 0.7
+   }
+  ]
+ },
+ "real": {
+  "blank": {
+   "n_applicable": 158,
+   "flag_rate_all": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 158
+   },
+   "flag_rate_heldout": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 79
+   }
+  },
+  "frozen": {
+   "n_applicable": 158,
+   "flag_rate_all": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 158
+   },
+   "flag_rate_heldout": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 79
+   }
+  },
+  "blur": {
+   "n_applicable": 158,
+   "flag_rate_all": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 158
+   },
+   "flag_rate_heldout": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 79
+   }
+  },
+  "motion_mismatch": {
+   "n_applicable": 157,
+   "flag_rate_all": {
+    "value": 0.012738853503184714,
+    "low": 0.0,
+    "high": 0.03184713375796178,
+    "n": 157
+   },
+   "flag_rate_heldout": {
+    "value": 0.012658227848101266,
+    "low": 0.0,
+    "high": 0.0379746835443038,
+    "n": 79
+   }
+  },
+  "timing": {
+   "n_applicable": 158,
+   "flag_rate_all": {
+    "value": 0.0379746835443038,
+    "low": 0.012658227848101266,
+    "high": 0.06962025316455696,
+    "n": 158
+   },
+   "flag_rate_heldout": {
+    "value": 0.06329113924050633,
+    "low": 0.012658227848101266,
+    "high": 0.12658227848101267,
+    "n": 79
+   }
+  },
+  "camera_drift": {
+   "n_applicable": 158,
+   "flag_rate_all": {
+    "value": 0.006329113924050633,
+    "low": 0.0,
+    "high": 0.0189873417721519,
+    "n": 158
+   },
+   "flag_rate_heldout": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 79
+   }
+  },
+  "idle": {
+   "n_applicable": 158,
+   "flag_rate_all": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 158
+   },
+   "flag_rate_heldout": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 79
+   }
+  },
+  "sensor": {
+   "n_applicable": 158,
+   "flag_rate_all": {
+    "value": 0.006329113924050633,
+    "low": 0.0,
+    "high": 0.0189873417721519,
+    "n": 158
+   },
+   "flag_rate_heldout": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "n": 79
+   }
+  }
+ },
+ "ship": {
+  "episodes": 158,
+  "hours_total": 0.7250000000000001,
+  "rejected_episodes": 10,
+  "hours_rejected": 0.049888888888888885,
+  "reject_rate_all": {
+   "value": 0.06329113924050633,
+   "low": 0.02531645569620253,
+   "high": 0.10126582278481013,
+   "n": 158
+  },
+  "reject_rate_heldout": {
+   "value": 0.0759493670886076,
+   "low": 0.02531645569620253,
+   "high": 0.13924050632911392,
+   "n": 79
+  },
+  "hours_rejected_share_heldout": 0.08858497356598574,
+  "by_check": {
+   "blank": {
+    "episodes": 0,
+    "only_reason": 0,
+    "hours": 0.0
+   },
+   "blur": {
+    "episodes": 0,
+    "only_reason": 0,
+    "hours": 0.0
+   },
+   "camera_drift": {
+    "episodes": 1,
+    "only_reason": 1,
+    "hours": 0.0004722222222222222
+   },
+   "frozen": {
+    "episodes": 0,
+    "only_reason": 0,
+    "hours": 0.0
+   },
+   "idle": {
+    "episodes": 0,
+    "only_reason": 0,
+    "hours": 0.0
+   },
+   "motion_mismatch": {
+    "episodes": 2,
+    "only_reason": 2,
+    "hours": 0.005388888888888888
+   },
+   "sensor": {
+    "episodes": 1,
+    "only_reason": 1,
+    "hours": 0.0033796296296296296
+   },
+   "timing": {
+    "episodes": 6,
+    "only_reason": 6,
+    "hours": 0.04064814814814815
+   }
+  },
+  "sum_of_check_rates": 0.06329113924050633,
+  "rejected_uids": [
+   "svla_so100_sorting/000000",
+   "svla_so100_sorting/000001",
+   "svla_so100_sorting/000011",
+   "svla_so100_sorting/000021",
+   "svla_so100_sorting/000023",
+   "svla_so100_sorting/000036",
+   "svla_so100_stacking/000004",
+   "svla_so100_stacking/000005",
+   "svla_so100_stacking/000054",
+   "svla_so100_stacking/000055"
+  ]
+ },
+ "reference": {
+  "status": "no reference labels"
+ },
+ "labeled": {
+  "status": "no sample drawn yet",
+  "n_sampled": 0
+ },
+ "strips": [
+  {
+   "check": "timing",
+   "uid": "svla_so100_sorting/000036",
+   "kind": "real",
+   "path": "strip_1_timing.png",
+   "task": "Put the red cube in the right box and the blue cube in the left box."
+  },
+  {
+   "check": "motion_mismatch",
+   "uid": "svla_so100_stacking/000055",
+   "kind": "real",
+   "path": "strip_2_motion_mismatch.png",
+   "task": "Put the red cube on top of the blue cube."
+  },
+  {
+   "check": "sensor",
+   "uid": "svla_so100_stacking/000005",
+   "kind": "real",
+   "path": "strip_3_sensor.png",
+   "task": "Put the red cube on top of the blue cube."
+  },
+  {
+   "check": "camera_drift",
+   "uid": "svla_so100_sorting/000023",
+   "kind": "real",
+   "path": "strip_4_camera_drift.png",
+   "task": "Put the red cube in the right box and the blue cube in the left box."
+  }
+ ],
+ "timings": {
+  "cache_s": 100.8,
+  "fit_s": 28.7,
+  "checks_s": 103.5,
+  "checks_busy_s": 1222.1,
+  "n_checked_real": 158.0,
+  "n_checked_injected": 2520.0,
+  "evaluate_s": 6.3,
+  "total_s": 258.0,
+  "report_s": 11.2
+ },
+ "run": {
+  "git_commit": "52f543e",
+  "finished": "2026-12-14 19:23:33"
+ }
+}

@@ -1,0 +1,320 @@
+check,strength,metric,slice_kind,slice,n,value,low,high,overall
+blank,mild,recall,fault_camera,top,23,1.0,1.0,1.0,1.0
+blank,mild,recall,fault_camera,wrist,37,1.0,1.0,1.0,1.0
+blank,mild,recall,task,Pick up the cube and place it in the box.,19,1.0,1.0,1.0,1.0
+blank,mild,recall,task,Put the red cube in the right box and the blue cube in the left box.,20,1.0,1.0,1.0,1.0
+blank,mild,recall,task,Put the red cube on top of the blue cube.,21,1.0,1.0,1.0,1.0
+blank,mild,fpr,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+blank,mild,fpr,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+blank,mild,fpr,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+blank,mild,recall,length_bin,long,20,1.0,1.0,1.0,1.0
+blank,mild,recall,length_bin,medium,26,1.0,1.0,1.0,1.0
+blank,mild,recall,length_bin,short,14,1.0,1.0,1.0,1.0
+blank,mild,fpr,length_bin,long,20,0.0,0.0,0.0,0.0
+blank,mild,fpr,length_bin,medium,26,0.0,0.0,0.0,0.0
+blank,mild,fpr,length_bin,short,14,0.0,0.0,0.0,0.0
+blank,medium,recall,fault_camera,top,35,1.0,1.0,1.0,1.0
+blank,medium,recall,fault_camera,wrist,25,1.0,1.0,1.0,1.0
+blank,medium,recall,task,Pick up the cube and place it in the box.,19,1.0,1.0,1.0,1.0
+blank,medium,recall,task,Put the red cube in the right box and the blue cube in the left box.,20,1.0,1.0,1.0,1.0
+blank,medium,recall,task,Put the red cube on top of the blue cube.,21,1.0,1.0,1.0,1.0
+blank,medium,fpr,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+blank,medium,fpr,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+blank,medium,fpr,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+blank,medium,recall,length_bin,long,20,1.0,1.0,1.0,1.0
+blank,medium,recall,length_bin,medium,23,1.0,1.0,1.0,1.0
+blank,medium,recall,length_bin,short,17,1.0,1.0,1.0,1.0
+blank,medium,fpr,length_bin,long,20,0.0,0.0,0.0,0.0
+blank,medium,fpr,length_bin,medium,23,0.0,0.0,0.0,0.0
+blank,medium,fpr,length_bin,short,17,0.0,0.0,0.0,0.0
+blank,severe,recall,fault_camera,top,34,1.0,1.0,1.0,1.0
+blank,severe,recall,fault_camera,wrist,26,1.0,1.0,1.0,1.0
+blank,severe,recall,task,Pick up the cube and place it in the box.,19,1.0,1.0,1.0,1.0
+blank,severe,recall,task,Put the red cube in the right box and the blue cube in the left box.,20,1.0,1.0,1.0,1.0
+blank,severe,recall,task,Put the red cube on top of the blue cube.,21,1.0,1.0,1.0,1.0
+blank,severe,fpr,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+blank,severe,fpr,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+blank,severe,fpr,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+blank,severe,recall,length_bin,long,21,1.0,1.0,1.0,1.0
+blank,severe,recall,length_bin,medium,25,1.0,1.0,1.0,1.0
+blank,severe,recall,length_bin,short,14,1.0,1.0,1.0,1.0
+blank,severe,fpr,length_bin,long,21,0.0,0.0,0.0,0.0
+blank,severe,fpr,length_bin,medium,25,0.0,0.0,0.0,0.0
+blank,severe,fpr,length_bin,short,14,0.0,0.0,0.0,0.0
+frozen,mild,recall,fault_camera,top,27,0.7037037037037037,0.5185185185185185,0.8518518518518519,0.7
+frozen,mild,recall,fault_camera,wrist,33,0.696969696969697,0.5454545454545454,0.8484848484848485,0.7
+frozen,mild,recall,task,Pick up the cube and place it in the box.,19,0.8421052631578947,0.6842105263157895,1.0,0.7
+frozen,mild,recall,task,Put the red cube in the right box and the blue cube in the left box.,20,0.9,0.75,1.0,0.7
+frozen,mild,recall,task,Put the red cube on top of the blue cube.,21,0.38095238095238093,0.19047619047619047,0.5714285714285714,0.7
+frozen,mild,fpr,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+frozen,mild,fpr,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+frozen,mild,fpr,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+frozen,mild,recall,length_bin,long,20,0.9,0.75,1.0,0.7
+frozen,mild,recall,length_bin,medium,24,0.5,0.2916666666666667,0.7083333333333334,0.7
+frozen,mild,recall,length_bin,short,16,0.75,0.5625,0.9375,0.7
+frozen,mild,fpr,length_bin,long,20,0.0,0.0,0.0,0.0
+frozen,mild,fpr,length_bin,medium,24,0.0,0.0,0.0,0.0
+frozen,mild,fpr,length_bin,short,16,0.0,0.0,0.0,0.0
+frozen,medium,recall,fault_camera,top,40,0.825,0.7,0.925,0.8666666666666667
+frozen,medium,recall,fault_camera,wrist,20,0.95,0.85,1.0,0.8666666666666667
+frozen,medium,recall,task,Pick up the cube and place it in the box.,19,0.9473684210526315,0.8421052631578947,1.0,0.8666666666666667
+frozen,medium,recall,task,Put the red cube in the right box and the blue cube in the left box.,20,0.95,0.85,1.0,0.8666666666666667
+frozen,medium,recall,task,Put the red cube on top of the blue cube.,21,0.7142857142857143,0.5238095238095238,0.9047619047619048,0.8666666666666667
+frozen,medium,fpr,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+frozen,medium,fpr,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+frozen,medium,fpr,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+frozen,medium,recall,length_bin,long,21,0.9047619047619048,0.7619047619047619,1.0,0.8666666666666667
+frozen,medium,recall,length_bin,medium,23,0.782608695652174,0.6086956521739131,0.9130434782608695,0.8666666666666667
+frozen,medium,recall,length_bin,short,16,0.9375,0.8125,1.0,0.8666666666666667
+frozen,medium,fpr,length_bin,long,21,0.0,0.0,0.0,0.0
+frozen,medium,fpr,length_bin,medium,23,0.0,0.0,0.0,0.0
+frozen,medium,fpr,length_bin,short,16,0.0,0.0,0.0,0.0
+frozen,severe,recall,fault_camera,top,31,0.9354838709677419,0.8387096774193549,1.0,0.95
+frozen,severe,recall,fault_camera,wrist,29,0.9655172413793104,0.896551724137931,1.0,0.95
+frozen,severe,recall,task,Pick up the cube and place it in the box.,19,0.9473684210526315,0.8421052631578947,1.0,0.95
+frozen,severe,recall,task,Put the red cube in the right box and the blue cube in the left box.,20,1.0,1.0,1.0,0.95
+frozen,severe,recall,task,Put the red cube on top of the blue cube.,21,0.9047619047619048,0.7619047619047619,1.0,0.95
+frozen,severe,fpr,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+frozen,severe,fpr,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+frozen,severe,fpr,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+frozen,severe,recall,length_bin,long,21,1.0,1.0,1.0,0.95
+frozen,severe,recall,length_bin,medium,22,0.9090909090909091,0.7727272727272727,1.0,0.95
+frozen,severe,recall,length_bin,short,17,0.9411764705882353,0.8235294117647058,1.0,0.95
+frozen,severe,fpr,length_bin,long,21,0.0,0.0,0.0,0.0
+frozen,severe,fpr,length_bin,medium,22,0.0,0.0,0.0,0.0
+frozen,severe,fpr,length_bin,short,17,0.0,0.0,0.0,0.0
+blur,mild,recall,fault_camera,top,31,1.0,1.0,1.0,0.5166666666666667
+blur,mild,recall,fault_camera,wrist,29,0.0,0.0,0.0,0.5166666666666667
+blur,mild,recall,task,Pick up the cube and place it in the box.,19,0.3684210526315789,0.15789473684210525,0.5789473684210527,0.5166666666666667
+blur,mild,recall,task,Put the red cube in the right box and the blue cube in the left box.,20,0.6,0.4,0.8,0.5166666666666667
+blur,mild,recall,task,Put the red cube on top of the blue cube.,21,0.5714285714285714,0.38095238095238093,0.7619047619047619,0.5166666666666667
+blur,mild,fpr,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+blur,mild,fpr,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+blur,mild,fpr,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+blur,mild,recall,length_bin,long,20,0.6,0.4,0.8,0.5166666666666667
+blur,mild,recall,length_bin,medium,24,0.5416666666666666,0.3333333333333333,0.75,0.5166666666666667
+blur,mild,recall,length_bin,short,16,0.375,0.125,0.625,0.5166666666666667
+blur,mild,fpr,length_bin,long,20,0.0,0.0,0.0,0.0
+blur,mild,fpr,length_bin,medium,24,0.0,0.0,0.0,0.0
+blur,mild,fpr,length_bin,short,16,0.0,0.0,0.0,0.0
+blur,medium,recall,fault_camera,top,27,1.0,1.0,1.0,0.45
+blur,medium,recall,fault_camera,wrist,33,0.0,0.0,0.0,0.45
+blur,medium,recall,task,Pick up the cube and place it in the box.,19,0.3157894736842105,0.10526315789473684,0.5263157894736842,0.45
+blur,medium,recall,task,Put the red cube in the right box and the blue cube in the left box.,20,0.7,0.5,0.9,0.45
+blur,medium,recall,task,Put the red cube on top of the blue cube.,21,0.3333333333333333,0.14285714285714285,0.5238095238095238,0.45
+blur,medium,fpr,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+blur,medium,fpr,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+blur,medium,fpr,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+blur,medium,recall,length_bin,long,21,0.7142857142857143,0.5238095238095238,0.9047619047619048,0.45
+blur,medium,recall,length_bin,medium,20,0.15,0.0,0.3,0.45
+blur,medium,recall,length_bin,short,19,0.47368421052631576,0.2631578947368421,0.6842105263157895,0.45
+blur,medium,fpr,length_bin,long,21,0.0,0.0,0.0,0.0
+blur,medium,fpr,length_bin,medium,20,0.0,0.0,0.0,0.0
+blur,medium,fpr,length_bin,short,19,0.0,0.0,0.0,0.0
+blur,severe,recall,fault_camera,top,25,1.0,1.0,1.0,0.4166666666666667
+blur,severe,recall,fault_camera,wrist,35,0.0,0.0,0.0,0.4166666666666667
+blur,severe,recall,task,Pick up the cube and place it in the box.,19,0.3157894736842105,0.10526315789473684,0.5263157894736842,0.4166666666666667
+blur,severe,recall,task,Put the red cube in the right box and the blue cube in the left box.,20,0.45,0.25,0.65,0.4166666666666667
+blur,severe,recall,task,Put the red cube on top of the blue cube.,21,0.47619047619047616,0.23809523809523808,0.7142857142857143,0.4166666666666667
+blur,severe,fpr,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+blur,severe,fpr,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+blur,severe,fpr,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+blur,severe,recall,length_bin,long,21,0.47619047619047616,0.2857142857142857,0.6666666666666666,0.4166666666666667
+blur,severe,recall,length_bin,medium,22,0.4090909090909091,0.22727272727272727,0.6363636363636364,0.4166666666666667
+blur,severe,recall,length_bin,short,17,0.35294117647058826,0.11764705882352941,0.5882352941176471,0.4166666666666667
+blur,severe,fpr,length_bin,long,21,0.0,0.0,0.0,0.0
+blur,severe,fpr,length_bin,medium,22,0.0,0.0,0.0,0.0
+blur,severe,fpr,length_bin,short,17,0.0,0.0,0.0,0.0
+motion_mismatch,mild,recall,task,Pick up the cube and place it in the box.,38,0.6842105263157895,0.5263157894736842,0.8157894736842105,0.6416666666666667
+motion_mismatch,mild,recall,task,Put the red cube in the right box and the blue cube in the left box.,40,0.725,0.575,0.85,0.6416666666666667
+motion_mismatch,mild,recall,task,Put the red cube on top of the blue cube.,42,0.5238095238095238,0.38095238095238093,0.6666666666666666,0.6416666666666667
+motion_mismatch,mild,fpr,task,Pick up the cube and place it in the box.,25,0.0,0.0,0.0,0.013333333333333334
+motion_mismatch,mild,fpr,task,Put the red cube in the right box and the blue cube in the left box.,24,0.0,0.0,0.0,0.013333333333333334
+motion_mismatch,mild,fpr,task,Put the red cube on top of the blue cube.,26,0.038461538461538464,0.0,0.11538461538461539,0.013333333333333334
+motion_mismatch,mild,recall,length_bin,long,41,0.7073170731707317,0.5609756097560976,0.8292682926829268,0.6416666666666667
+motion_mismatch,mild,recall,length_bin,medium,43,0.5348837209302325,0.3953488372093023,0.6744186046511628,0.6416666666666667
+motion_mismatch,mild,recall,length_bin,short,36,0.6944444444444444,0.5277777777777778,0.8333333333333334,0.6416666666666667
+motion_mismatch,mild,fpr,length_bin,long,25,0.0,0.0,0.0,0.013333333333333334
+motion_mismatch,mild,fpr,length_bin,medium,28,0.0,0.0,0.0,0.013333333333333334
+motion_mismatch,mild,fpr,length_bin,short,22,0.045454545454545456,0.0,0.13636363636363635,0.013333333333333334
+motion_mismatch,medium,recall,task,Pick up the cube and place it in the box.,38,1.0,1.0,1.0,0.975
+motion_mismatch,medium,recall,task,Put the red cube in the right box and the blue cube in the left box.,40,1.0,1.0,1.0,0.975
+motion_mismatch,medium,recall,task,Put the red cube on top of the blue cube.,42,0.9285714285714286,0.8333333333333334,1.0,0.975
+motion_mismatch,medium,fpr,task,Pick up the cube and place it in the box.,24,0.0,0.0,0.0,0.013513513513513514
+motion_mismatch,medium,fpr,task,Put the red cube in the right box and the blue cube in the left box.,24,0.0,0.0,0.0,0.013513513513513514
+motion_mismatch,medium,fpr,task,Put the red cube on top of the blue cube.,26,0.038461538461538464,0.0,0.11538461538461539,0.013513513513513514
+motion_mismatch,medium,recall,length_bin,long,41,1.0,1.0,1.0,0.975
+motion_mismatch,medium,recall,length_bin,medium,47,0.9361702127659575,0.8718085106382989,1.0,0.975
+motion_mismatch,medium,recall,length_bin,short,32,1.0,1.0,1.0,0.975
+motion_mismatch,medium,fpr,length_bin,long,25,0.0,0.0,0.0,0.013513513513513514
+motion_mismatch,medium,fpr,length_bin,medium,28,0.0,0.0,0.0,0.013513513513513514
+motion_mismatch,medium,fpr,length_bin,short,21,0.047619047619047616,0.0,0.14285714285714285,0.013513513513513514
+motion_mismatch,severe,recall,task,Pick up the cube and place it in the box.,38,1.0,1.0,1.0,0.9916666666666667
+motion_mismatch,severe,recall,task,Put the red cube in the right box and the blue cube in the left box.,40,1.0,1.0,1.0,0.9916666666666667
+motion_mismatch,severe,recall,task,Put the red cube on top of the blue cube.,42,0.9761904761904762,0.9285714285714286,1.0,0.9916666666666667
+motion_mismatch,severe,fpr,task,Pick up the cube and place it in the box.,24,0.0,0.0,0.0,0.013157894736842105
+motion_mismatch,severe,fpr,task,Put the red cube in the right box and the blue cube in the left box.,25,0.0,0.0,0.0,0.013157894736842105
+motion_mismatch,severe,fpr,task,Put the red cube on top of the blue cube.,27,0.037037037037037035,0.0,0.1111111111111111,0.013157894736842105
+motion_mismatch,severe,recall,length_bin,long,42,1.0,1.0,1.0,0.9916666666666667
+motion_mismatch,severe,recall,length_bin,medium,44,0.9772727272727273,0.9318181818181818,1.0,0.9916666666666667
+motion_mismatch,severe,recall,length_bin,short,34,1.0,1.0,1.0,0.9916666666666667
+motion_mismatch,severe,fpr,length_bin,long,26,0.0,0.0,0.0,0.013157894736842105
+motion_mismatch,severe,fpr,length_bin,medium,29,0.0,0.0,0.0,0.013157894736842105
+motion_mismatch,severe,fpr,length_bin,short,21,0.047619047619047616,0.0,0.14285714285714285,0.013157894736842105
+timing,mild,recall,fault_camera,top,38,0.9210526315789473,0.8421052631578947,1.0,0.925
+timing,mild,recall,fault_camera,wrist,22,0.7272727272727273,0.5454545454545454,0.9090909090909091,0.925
+timing,mild,recall,task,Pick up the cube and place it in the box.,38,0.9210526315789473,0.8157894736842105,1.0,0.925
+timing,mild,recall,task,Put the red cube in the right box and the blue cube in the left box.,40,0.975,0.925,1.0,0.925
+timing,mild,recall,task,Put the red cube on top of the blue cube.,42,0.8809523809523809,0.7857142857142857,0.9761904761904762,0.925
+timing,mild,fpr,task,Pick up the cube and place it in the box.,23,0.0,0.0,0.0,0.05405405405405406
+timing,mild,fpr,task,Put the red cube in the right box and the blue cube in the left box.,25,0.16,0.04,0.32,0.05405405405405406
+timing,mild,fpr,task,Put the red cube on top of the blue cube.,26,0.0,0.0,0.0,0.05405405405405406
+timing,mild,recall,length_bin,long,42,0.9761904761904762,0.9285714285714286,1.0,0.925
+timing,mild,recall,length_bin,medium,48,0.9375,0.8541666666666666,1.0,0.925
+timing,mild,recall,length_bin,short,30,0.8333333333333334,0.7,0.9333333333333333,0.925
+timing,mild,fpr,length_bin,long,26,0.15384615384615385,0.038461538461538464,0.3076923076923077,0.05405405405405406
+timing,mild,fpr,length_bin,medium,28,0.0,0.0,0.0,0.05405405405405406
+timing,mild,fpr,length_bin,short,20,0.0,0.0,0.0,0.05405405405405406
+timing,medium,recall,fault_camera,top,31,0.967741935483871,0.9032258064516129,1.0,0.9833333333333333
+timing,medium,recall,fault_camera,wrist,29,0.9655172413793104,0.896551724137931,1.0,0.9833333333333333
+timing,medium,recall,task,Pick up the cube and place it in the box.,38,1.0,1.0,1.0,0.9833333333333333
+timing,medium,recall,task,Put the red cube in the right box and the blue cube in the left box.,40,1.0,1.0,1.0,0.9833333333333333
+timing,medium,recall,task,Put the red cube on top of the blue cube.,42,0.9523809523809523,0.8809523809523809,1.0,0.9833333333333333
+timing,medium,fpr,task,Pick up the cube and place it in the box.,24,0.0,0.0,0.0,0.05263157894736842
+timing,medium,fpr,task,Put the red cube in the right box and the blue cube in the left box.,24,0.125,0.0,0.2916666666666667,0.05263157894736842
+timing,medium,fpr,task,Put the red cube on top of the blue cube.,28,0.03571428571428571,0.0,0.10714285714285714,0.05263157894736842
+timing,medium,recall,length_bin,long,42,1.0,1.0,1.0,0.9833333333333333
+timing,medium,recall,length_bin,medium,44,0.9772727272727273,0.9318181818181818,1.0,0.9833333333333333
+timing,medium,recall,length_bin,short,34,0.9705882352941176,0.9117647058823529,1.0,0.9833333333333333
+timing,medium,fpr,length_bin,long,25,0.12,0.0,0.24,0.05263157894736842
+timing,medium,fpr,length_bin,medium,29,0.0,0.0,0.0,0.05263157894736842
+timing,medium,fpr,length_bin,short,22,0.045454545454545456,0.0,0.13636363636363635,0.05263157894736842
+timing,severe,recall,fault_camera,top,27,1.0,1.0,1.0,0.9916666666666667
+timing,severe,recall,fault_camera,wrist,33,0.9696969696969697,0.9090909090909091,1.0,0.9916666666666667
+timing,severe,recall,task,Pick up the cube and place it in the box.,38,1.0,1.0,1.0,0.9916666666666667
+timing,severe,recall,task,Put the red cube in the right box and the blue cube in the left box.,40,1.0,1.0,1.0,0.9916666666666667
+timing,severe,recall,task,Put the red cube on top of the blue cube.,42,0.9761904761904762,0.9285714285714286,1.0,0.9916666666666667
+timing,severe,fpr,task,Pick up the cube and place it in the box.,24,0.0,0.0,0.0,0.06578947368421052
+timing,severe,fpr,task,Put the red cube in the right box and the blue cube in the left box.,26,0.15384615384615385,0.038461538461538464,0.3076923076923077,0.06578947368421052
+timing,severe,fpr,task,Put the red cube on top of the blue cube.,26,0.038461538461538464,0.0,0.11538461538461539,0.06578947368421052
+timing,severe,recall,length_bin,long,41,1.0,1.0,1.0,0.9916666666666667
+timing,severe,recall,length_bin,medium,47,1.0,1.0,1.0,0.9916666666666667
+timing,severe,recall,length_bin,short,32,0.96875,0.90625,1.0,0.9916666666666667
+timing,severe,fpr,length_bin,long,27,0.14814814814814814,0.037037037037037035,0.2962962962962963,0.06578947368421052
+timing,severe,fpr,length_bin,medium,28,0.0,0.0,0.0,0.06578947368421052
+timing,severe,fpr,length_bin,short,21,0.047619047619047616,0.0,0.14285714285714285,0.06578947368421052
+camera_drift,mild,recall,fault_camera,top,23,0.0,0.0,0.0,0.0
+camera_drift,mild,recall,fault_camera,wrist,37,0.0,0.0,0.0,0.0
+camera_drift,mild,recall,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+camera_drift,mild,recall,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+camera_drift,mild,recall,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+camera_drift,mild,fpr,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+camera_drift,mild,fpr,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+camera_drift,mild,fpr,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+camera_drift,mild,recall,length_bin,long,21,0.0,0.0,0.0,0.0
+camera_drift,mild,recall,length_bin,medium,25,0.0,0.0,0.0,0.0
+camera_drift,mild,recall,length_bin,short,14,0.0,0.0,0.0,0.0
+camera_drift,mild,fpr,length_bin,long,21,0.0,0.0,0.0,0.0
+camera_drift,mild,fpr,length_bin,medium,25,0.0,0.0,0.0,0.0
+camera_drift,mild,fpr,length_bin,short,14,0.0,0.0,0.0,0.0
+camera_drift,medium,recall,fault_camera,top,30,0.0,0.0,0.0,0.0
+camera_drift,medium,recall,fault_camera,wrist,30,0.0,0.0,0.0,0.0
+camera_drift,medium,recall,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+camera_drift,medium,recall,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+camera_drift,medium,recall,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+camera_drift,medium,fpr,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+camera_drift,medium,fpr,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+camera_drift,medium,fpr,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+camera_drift,medium,recall,length_bin,long,21,0.0,0.0,0.0,0.0
+camera_drift,medium,recall,length_bin,medium,24,0.0,0.0,0.0,0.0
+camera_drift,medium,recall,length_bin,short,15,0.0,0.0,0.0,0.0
+camera_drift,medium,fpr,length_bin,long,21,0.0,0.0,0.0,0.0
+camera_drift,medium,fpr,length_bin,medium,24,0.0,0.0,0.0,0.0
+camera_drift,medium,fpr,length_bin,short,15,0.0,0.0,0.0,0.0
+camera_drift,severe,recall,fault_camera,top,22,0.5454545454545454,0.3181818181818182,0.7272727272727273,0.6
+camera_drift,severe,recall,fault_camera,"top,wrist",60,1.0,1.0,1.0,0.6
+camera_drift,severe,recall,fault_camera,wrist,38,0.0,0.0,0.0,0.6
+camera_drift,severe,recall,task,Pick up the cube and place it in the box.,38,0.6052631578947368,0.4473684210526316,0.7631578947368421,0.6
+camera_drift,severe,recall,task,Put the red cube in the right box and the blue cube in the left box.,40,0.7,0.55,0.825,0.6
+camera_drift,severe,recall,task,Put the red cube on top of the blue cube.,42,0.5,0.35714285714285715,0.6428571428571429,0.6
+camera_drift,severe,fpr,task,Pick up the cube and place it in the box.,22,0.0,0.0,0.0,0.0
+camera_drift,severe,fpr,task,Put the red cube in the right box and the blue cube in the left box.,25,0.0,0.0,0.0,0.0
+camera_drift,severe,fpr,task,Put the red cube on top of the blue cube.,26,0.0,0.0,0.0,0.0
+camera_drift,severe,recall,length_bin,long,41,0.6829268292682927,0.5365853658536586,0.8292682926829268,0.6
+camera_drift,severe,recall,length_bin,medium,44,0.5454545454545454,0.4090909090909091,0.6818181818181818,0.6
+camera_drift,severe,recall,length_bin,short,35,0.5714285714285714,0.4,0.7428571428571429,0.6
+camera_drift,severe,fpr,length_bin,long,26,0.0,0.0,0.0,0.0
+camera_drift,severe,fpr,length_bin,medium,26,0.0,0.0,0.0,0.0
+camera_drift,severe,fpr,length_bin,short,21,0.0,0.0,0.0,0.0
+idle,mild,recall,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+idle,mild,recall,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+idle,mild,recall,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+idle,mild,fpr,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+idle,mild,fpr,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+idle,mild,fpr,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+idle,mild,recall,length_bin,long,21,0.0,0.0,0.0,0.0
+idle,mild,recall,length_bin,medium,21,0.0,0.0,0.0,0.0
+idle,mild,recall,length_bin,short,18,0.0,0.0,0.0,0.0
+idle,mild,fpr,length_bin,long,21,0.0,0.0,0.0,0.0
+idle,mild,fpr,length_bin,medium,21,0.0,0.0,0.0,0.0
+idle,mild,fpr,length_bin,short,18,0.0,0.0,0.0,0.0
+idle,medium,recall,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+idle,medium,recall,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+idle,medium,recall,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+idle,medium,fpr,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+idle,medium,fpr,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+idle,medium,fpr,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+idle,medium,recall,length_bin,long,21,0.0,0.0,0.0,0.0
+idle,medium,recall,length_bin,medium,25,0.0,0.0,0.0,0.0
+idle,medium,recall,length_bin,short,14,0.0,0.0,0.0,0.0
+idle,medium,fpr,length_bin,long,21,0.0,0.0,0.0,0.0
+idle,medium,fpr,length_bin,medium,25,0.0,0.0,0.0,0.0
+idle,medium,fpr,length_bin,short,14,0.0,0.0,0.0,0.0
+idle,severe,recall,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+idle,severe,recall,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+idle,severe,recall,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+idle,severe,fpr,task,Pick up the cube and place it in the box.,19,0.0,0.0,0.0,0.0
+idle,severe,fpr,task,Put the red cube in the right box and the blue cube in the left box.,20,0.0,0.0,0.0,0.0
+idle,severe,fpr,task,Put the red cube on top of the blue cube.,21,0.0,0.0,0.0,0.0
+idle,severe,recall,length_bin,long,20,0.0,0.0,0.0,0.0
+idle,severe,recall,length_bin,medium,24,0.0,0.0,0.0,0.0
+idle,severe,recall,length_bin,short,16,0.0,0.0,0.0,0.0
+idle,severe,fpr,length_bin,long,20,0.0,0.0,0.0,0.0
+idle,severe,fpr,length_bin,medium,24,0.0,0.0,0.0,0.0
+idle,severe,fpr,length_bin,short,16,0.0,0.0,0.0,0.0
+sensor,mild,recall,task,Pick up the cube and place it in the box.,76,0.3815789473684211,0.27631578947368424,0.5,0.38333333333333336
+sensor,mild,recall,task,Put the red cube in the right box and the blue cube in the left box.,80,0.45,0.3375,0.5625,0.38333333333333336
+sensor,mild,recall,task,Put the red cube on top of the blue cube.,84,0.32142857142857145,0.2261904761904762,0.42857142857142855,0.38333333333333336
+sensor,mild,fpr,task,Pick up the cube and place it in the box.,24,0.0,0.0,0.0,0.0
+sensor,mild,fpr,task,Put the red cube in the right box and the blue cube in the left box.,26,0.0,0.0,0.0,0.0
+sensor,mild,fpr,task,Put the red cube on top of the blue cube.,28,0.0,0.0,0.0,0.0
+sensor,mild,recall,length_bin,long,82,0.4634146341463415,0.35365853658536583,0.573170731707317,0.38333333333333336
+sensor,mild,recall,length_bin,medium,88,0.3068181818181818,0.2159090909090909,0.4090909090909091,0.38333333333333336
+sensor,mild,recall,length_bin,short,70,0.38571428571428573,0.2714285714285714,0.5,0.38333333333333336
+sensor,mild,fpr,length_bin,long,27,0.0,0.0,0.0,0.0
+sensor,mild,fpr,length_bin,medium,29,0.0,0.0,0.0,0.0
+sensor,mild,fpr,length_bin,short,22,0.0,0.0,0.0,0.0
+sensor,medium,recall,task,Pick up the cube and place it in the box.,76,0.8947368421052632,0.8157894736842105,0.9605263157894737,0.8458333333333333
+sensor,medium,recall,task,Put the red cube in the right box and the blue cube in the left box.,80,0.8875,0.8125,0.95,0.8458333333333333
+sensor,medium,recall,task,Put the red cube on top of the blue cube.,84,0.7619047619047619,0.6666666666666666,0.8571428571428571,0.8458333333333333
+sensor,medium,fpr,task,Pick up the cube and place it in the box.,25,0.0,0.0,0.0,0.0
+sensor,medium,fpr,task,Put the red cube in the right box and the blue cube in the left box.,26,0.0,0.0,0.0,0.0
+sensor,medium,fpr,task,Put the red cube on top of the blue cube.,28,0.0,0.0,0.0,0.0
+sensor,medium,recall,length_bin,long,82,0.8902439024390244,0.8170731707317073,0.9512195121951219,0.8458333333333333
+sensor,medium,recall,length_bin,medium,91,0.8021978021978022,0.7142857142857143,0.8791208791208791,0.8458333333333333
+sensor,medium,recall,length_bin,short,67,0.8507462686567164,0.7611940298507462,0.9253731343283582,0.8458333333333333
+sensor,medium,fpr,length_bin,long,27,0.0,0.0,0.0,0.0
+sensor,medium,fpr,length_bin,medium,30,0.0,0.0,0.0,0.0
+sensor,medium,fpr,length_bin,short,22,0.0,0.0,0.0,0.0
+sensor,severe,recall,task,Pick up the cube and place it in the box.,76,0.9868421052631579,0.9605263157894737,1.0,0.9708333333333333
+sensor,severe,recall,task,Put the red cube in the right box and the blue cube in the left box.,80,1.0,1.0,1.0,0.9708333333333333
+sensor,severe,recall,task,Put the red cube on top of the blue cube.,84,0.9285714285714286,0.8690476190476191,0.9761904761904762,0.9708333333333333
+sensor,severe,fpr,task,Pick up the cube and place it in the box.,25,0.0,0.0,0.0,0.0
+sensor,severe,fpr,task,Put the red cube in the right box and the blue cube in the left box.,25,0.0,0.0,0.0,0.0
+sensor,severe,fpr,task,Put the red cube on top of the blue cube.,27,0.0,0.0,0.0,0.0
+sensor,severe,recall,length_bin,long,83,1.0,1.0,1.0,0.9708333333333333
+sensor,severe,recall,length_bin,medium,91,0.967032967032967,0.9230769230769231,1.0,0.9708333333333333
+sensor,severe,recall,length_bin,short,66,0.9393939393939394,0.8787878787878788,0.9848484848484849,0.9708333333333333
+sensor,severe,fpr,length_bin,long,26,0.0,0.0,0.0,0.0
+sensor,severe,fpr,length_bin,medium,29,0.0,0.0,0.0,0.0
+sensor,severe,fpr,length_bin,short,22,0.0,0.0,0.0,0.0
