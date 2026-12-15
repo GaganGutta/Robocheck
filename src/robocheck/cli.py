@@ -236,7 +236,8 @@ def build_parser() -> argparse.ArgumentParser:
                 "--reports",
                 default=(
                     "A=reports/aloha_static,B=reports/droid_100,"
-                    "A0=docs/first_run/aloha_static,B0=docs/first_run/droid_100"
+                    "A0=docs/first_run/aloha_static,B0=docs/first_run/droid_100,"
+                    "C=reports/so100"
                 ),
                 help="comma separated alias=report_folder pairs used by the template",
             )

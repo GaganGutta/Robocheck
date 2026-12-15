@@ -48,6 +48,17 @@ datasets:
           skip_clip_channels: [motor_6]
           skip_flat_channels: [motor_6]
 
+  so100:
+    description: >-
+      SO-100 single-arm teleoperation, 3 tasks (pick and place, stacking, sorting), recorded
+      by Hugging Face. Clean test set (set C): run once with the checks frozen at tag
+      frozen-v1, nothing changed afterwards.
+    repos:
+      - lerobot/svla_so100_pickplace
+      - lerobot/svla_so100_stacking
+      - lerobot/svla_so100_sorting
+    disabled_checks: []
+
 cache:
   # Every frame is decoded once. Per-frame stats (mean, std, difference to the previous frame,
   # Laplacian variance) are kept for every frame; low resolution frames only every stride.

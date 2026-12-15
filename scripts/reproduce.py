@@ -9,6 +9,8 @@ Steps:
     bench     decode and pipeline benchmarks, written to reports/bench/
     run       `robocheck run` for set A (aloha_static) and set B (droid_100)
     sample    draw the score-weighted episode sample for hand labeling
+    clean     download and run set C (so100), the clean test. Run it at tag frozen-v1:
+              `git checkout frozen-v1 && python scripts/reproduce.py clean`
     readme    render README.md from the report folders
 
 Each command's output is shown and also appended to reports/logs/reproduce.log.
@@ -40,6 +42,10 @@ STEPS: dict[str, list[list[str]]] = {
         [*RC, "run", "--dataset", "droid_100"],
     ],
     "sample": [[*RC, "sample", "--dataset", "aloha_static"]],
+    "clean": [
+        [*RC, "download", "--dataset", "so100"],
+        [*RC, "run", "--dataset", "so100"],
+    ],
     "readme": [[*RC, "readme"]],
 }
 
@@ -84,7 +90,7 @@ def main(argv: list[str]) -> None:
     log.parent.mkdir(parents=True, exist_ok=True)
     for step in steps:
         for cmd in STEPS[step]:
-            if step == "download" and downloaded(cmd[-1]):
+            if cmd[len(RC)] == "download" and downloaded(cmd[-1]):
                 continue
             run(cmd, log)
     with log.open("a", encoding="utf-8") as f:
