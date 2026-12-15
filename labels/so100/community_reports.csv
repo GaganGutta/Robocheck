@@ -1,0 +1,8 @@
+repo_id,episode_index,uid,reported_issue,reporter,reported_on,source_url
+lerobot/svla_so100_stacking,20,svla_so100_stacking/000020,false start: a single frame,maxmccutcheon59,2026-11-04,https://huggingface.co/datasets/lerobot/svla_so100_stacking/discussions/2
+lerobot/svla_so100_stacking,37,svla_so100_stacking/000037,false start: commanded actions never change; under a second long,maxmccutcheon59,2026-11-04,https://huggingface.co/datasets/lerobot/svla_so100_stacking/discussions/2
+lerobot/svla_so100_stacking,38,svla_so100_stacking/000038,false start: commanded actions never change; under a second long,maxmccutcheon59,2026-11-04,https://huggingface.co/datasets/lerobot/svla_so100_stacking/discussions/2
+lerobot/svla_so100_stacking,39,svla_so100_stacking/000039,false start: commanded actions never change,maxmccutcheon59,2026-11-04,https://huggingface.co/datasets/lerobot/svla_so100_stacking/discussions/2
+lerobot/svla_so100_stacking,55,svla_so100_stacking/000055,false start: commanded actions never change,maxmccutcheon59,2026-11-04,https://huggingface.co/datasets/lerobot/svla_so100_stacking/discussions/2
+lerobot/svla_so100_sorting,8,svla_so100_sorting/000008,no motion: commanded actions stay the same,maxmccutcheon59,2026-11-04,https://huggingface.co/datasets/lerobot/svla_so100_sorting/discussions/3
+lerobot/svla_so100_sorting,23,svla_so100_sorting/000023,no motion: commanded actions stay the same; much shorter than the median,maxmccutcheon59,2026-11-04,https://huggingface.co/datasets/lerobot/svla_so100_sorting/discussions/3
