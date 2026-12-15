@@ -97,6 +97,7 @@ def make_v3(
     fps: int = 20,
     cams=("cam_a", "cam_b"),
     tasks: list[str] | None = None,
+    effort: bool = True,
 ) -> Path:
     cams = list(cams)
     tasks = tasks or ["fold the towel"] * len(lengths)
@@ -107,7 +108,7 @@ def make_v3(
         "fps": fps,
         "data_path": "data/chunk-{chunk_index:03d}/file-{file_index:03d}.parquet",
         "video_path": "videos/{video_key}/chunk-{chunk_index:03d}/file-{file_index:03d}.mp4",
-        "features": _features(cams, effort=True),
+        "features": _features(cams, effort=effort),
     }
     (root / "meta").mkdir(parents=True, exist_ok=True)
     (root / "meta" / "info.json").write_text(json.dumps(info))
@@ -117,7 +118,7 @@ def make_v3(
     )
     data = root / "data" / "chunk-000" / "file-000.parquet"
     data.parent.mkdir(parents=True, exist_ok=True)
-    pq.write_table(_robot_rows(lengths, fps, effort=True), data)
+    pq.write_table(_robot_rows(lengths, fps, effort=effort), data)
 
     total = sum(lengths)
     for ci, c in enumerate(cams):

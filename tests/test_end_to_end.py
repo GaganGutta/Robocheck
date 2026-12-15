@@ -156,3 +156,36 @@ def test_borderline_stratum_ignores_ties():
     assert strata["e19"] == "flagged"
     assert strata["e18"] == "borderline"
     assert (strata[uids[:17]] == "clean").all()
+
+
+def test_run_on_a_single_arm_set_without_effort(tmp_path):
+    """Shaped like SO-100: one static and one wrist camera, no effort channel."""
+    n = 16
+    make_v3(
+        tmp_path / "data" / "raw" / "test" / "arm",
+        lengths=[60 + 3 * i for i in range(n)],
+        fps=30,
+        cams=("top", "wrist"),
+        tasks=["pick"] * (n // 2) + ["sort"] * (n // 2),
+        effort=False,
+    )
+    (tmp_path / "data" / "raw" / "revisions.json").write_text(json.dumps({"test/arm": "abc"}))
+    cfg = yaml.safe_load((REPO / "checks.yaml").read_text())
+    cfg["datasets"] = {"arm": {"description": "single arm", "repos": ["test/arm"]}}
+    cfg["cache"].update(width=64, thumb_width=32, workers=1)
+    cfg["checks"]["camera_drift"]["embedder"] = "pixels"
+    cfg["checks"]["camera_drift"]["min_group"] = 2
+    cfg["checks"]["idle"]["min_group"] = 2
+    cfg["faults"]["episodes_per_config"] = 3
+    cfg["eval"]["bootstrap_resamples"] = 100
+    (tmp_path / "checks.yaml").write_text(yaml.safe_dump(cfg))
+    main(["run", "--dataset", "arm", "--config", str(tmp_path / "checks.yaml"), "--workers", "2"])
+    res = json.loads((tmp_path / "reports" / "arm" / "results.json").read_text())
+    assert res["n_episodes"] == n and "sensor" in res["synthetic"]
+    swaps = [
+        json.loads(line)
+        for line in (tmp_path / "reports" / "arm" / "injections.jsonl").read_text().splitlines()
+    ]
+    # with one wrist and one static camera only the static_wrist swap can be made
+    skipped = {r["strength"] for r in swaps if r["fault"] == "camera_swap" and "skipped" in r}
+    assert skipped == {"mild", "medium"}
