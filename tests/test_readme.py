@@ -95,3 +95,52 @@ def test_renderer_subtracts_two_result_values(tmp_path):
     (rep / "results.json").write_text(json.dumps({"timings": {"total_s": 300, "cache_s": 120}}))
     r = Renderer(Config({}, tmp_path), {"A": rep}, tmp_path / "docs")
     assert r.render("{{A:timings.total_s - timings.cache_s|min}}") == "3.0 min"
+
+
+def test_renderer_lists_top_real_episodes(tmp_path):
+    rep = tmp_path / "reports" / "x"
+    rep.mkdir(parents=True)
+    (rep / "results.json").write_text(json.dumps({"dataset": "x"}))
+    rows = [
+        {
+            "uid": f"e{i}",
+            "kind": k,
+            "check": "idle",
+            "score": s,
+            "split": "tune",
+            "duration_s": 1.0,
+            "threshold": 0.5,
+            "flag": s > 0.5,
+            "details": json.dumps({"a": i}),
+        }
+        for i, (k, s) in enumerate([("real", 0.2), ("real", 0.9), ("injected", 5.0)])
+    ]
+    pd.DataFrame(rows).to_csv(rep / "results_long.csv.gz", index=False)
+    out = Renderer(Config({}, tmp_path), {"A": rep}, tmp_path / "docs").render("{{top:A:idle:1}}")
+    assert "`e1`" in out and "`e2`" not in out and "| yes |" in out
+
+
+def test_renderer_tables_recall_by_slice(tmp_path):
+    rep = tmp_path / "reports" / "x"
+    rep.mkdir(parents=True)
+    (rep / "results.json").write_text(json.dumps({"dataset": "x"}))
+    rows = [
+        {
+            "check": "blur",
+            "strength": st,
+            "metric": "recall",
+            "slice_kind": "fault_camera",
+            "slice": cam,
+            "n": 10,
+            "value": v,
+            "low": v,
+            "high": v,
+            "overall": 0.5,
+        }
+        for st in ("mild", "medium", "severe")
+        for cam, v in (("top", 1.0), ("wrist", 0.0))
+    ]
+    pd.DataFrame(rows).to_csv(rep / "slices.csv", index=False)
+    r = Renderer(Config({}, tmp_path), {"A": rep}, tmp_path / "docs")
+    out = r.render("{{slices:A:blur:fault_camera}}")
+    assert "| wrist | 0.00 [0.00, 0.00], n=10 |" in out

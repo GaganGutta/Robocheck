@@ -11,6 +11,8 @@ Placeholders:
   {{A:path - path|fmt}}     one value from A's results.json minus another
   {{cache:A:path|fmt}}      value from the decode cache manifest of A's dataset
   {{fitted:A:path|fmt}}     value from A's fitted_state.json (baselines fitted on tuning data)
+  {{top:A:check:n}}         the n real episodes with the highest score for one check
+  {{slices:A:check:kind}}   recall of one check by slice (from slices.csv), one row per slice
   {{table:A:name}}          a generated table (see TABLES)
   {{figure:A:file}}         copy reports/<A>/figures/<file> to docs/figures/<A>/ and link it
   {{strips:A}}              every failure strip of A, with captions
@@ -85,6 +87,40 @@ class Renderer:
         name = self.results[alias]["dataset"]
         path = self.cfg.reports_root / "bench" / f"{name}.json"
         return json.loads(path.read_text(encoding="utf-8"))
+
+    def slices(self, alias: str, check: str, kind: str) -> str:
+        from robocheck.faults.inject import STRENGTHS
+
+        df = pd.read_csv(self.reports[alias] / "slices.csv")
+        d = df[(df["check"] == check) & (df["slice_kind"] == kind) & (df["metric"] == "recall")]
+        rows = [f"| {kind} | " + " | ".join(STRENGTHS) + " |", "|---" * (len(STRENGTHS) + 1) + "|"]
+        for name, g in d.groupby("slice", sort=True):
+            cells = []
+            for st in STRENGTHS:
+                e = g[g["strength"] == st]
+                if e.empty:
+                    cells.append("n/a")
+                    continue
+                e = e.iloc[0]
+                cells.append(f"{e['value']:.2f} [{e['low']:.2f}, {e['high']:.2f}], n={int(e['n'])}")
+            rows.append(f"| {name} | " + " | ".join(cells) + " |")
+        return "\n".join(rows)
+
+    def top(self, alias: str, check: str, n: int) -> str:
+        df = pd.read_csv(self.reports[alias] / "results_long.csv.gz")
+        r = df[(df["kind"] == "real") & (df["check"] == check)]
+        r = r.sort_values("score", ascending=False).head(n)
+        rows = [
+            "| Episode | Split | Duration (s) | Score | Threshold | Flagged | Details |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for _, e in r.iterrows():
+            details = ", ".join(f"{k}={v}" for k, v in json.loads(e["details"]).items())
+            rows.append(
+                f"| `{e['uid']}` | {e['split']} | {e['duration_s']:.2f} | {e['score']:.3g} | "
+                f"{e['threshold']:.3g} | {'yes' if e['flag'] else 'no'} | {details} |"
+            )
+        return "\n".join(rows)
 
     def fitted(self, alias: str) -> dict[str, Any]:
         path = self.reports[alias] / "fitted_state.json"
@@ -172,6 +208,10 @@ class Renderer:
             return _fmt(_get(self.bench(parts[1]), parts[2]), fmt)
         if kind == "cache":
             return _fmt(_get(self.cache(parts[1]), parts[2]), fmt)
+        if kind == "slices":
+            return self.slices(parts[1], parts[2], parts[3])
+        if kind == "top":
+            return self.top(parts[1], parts[2], int(parts[3]))
         if kind == "fitted":
             return _fmt(_get(self.fitted(parts[1]), parts[2]), fmt)
         if kind in self.results:
