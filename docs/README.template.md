@@ -30,11 +30,13 @@ camera drift embeddings, the idle check's scene comparison and the failure strip
 
 ## Evaluation design
 
-- **Two datasets, reported separately.** Set A ({{A:dataset}}) is the controlled benchmark:
+- **Three datasets, reported separately.** Set A ({{A:dataset}}) is the controlled benchmark:
   {{A:n_episodes}} episodes, {{A:hours_total|.2f}} h of robot time, with injected faults. Set B
   ({{B:dataset}}) answers what the checks find on messy in-the-wild data: {{B:n_episodes}}
   episodes, {{B:hours_total|.2f}} h. The camera drift check is off on set B, because every DROID
-  episode is recorded in a different scene and a camera has no usual view to drift from.
+  episode is recorded in a different scene and a camera has no usual view to drift from. Set C
+  ({{C:dataset}}, {{C:n_episodes}} episodes, a different robot) is the clean test: it was run
+  once with the checks frozen, after all the changes made while looking at set A.
 - **Split.** Episodes are split {{cfg:eval.tune_fraction|pct}} tune and the rest held out,
   stratified by task. Baselines and thresholds come from the tune split; every reported metric
   comes from the held-out split.
@@ -79,9 +81,9 @@ By fault. Each cell is the target check's recall, then the share caught by any c
 What this shows:
 
 - Faults that break a signal outright are caught at every strength: black frames, timestamp
-  gaps, swapped cameras and NaNs. Every severe fault is caught by some check at least
-  {{A:detected_by_any.sensor_clip.severe.any_check.value|pct}} of the time (the lowest is
-  clipped sensor readings).
+  gaps, swapped cameras and NaNs. Every severe fault except camera desync (covered below) is
+  caught by some check at least {{A:detected_by_any.sensor_clip.severe.any_check.value|pct}}
+  of the time (the lowest is clipped sensor readings).
 - The differences between checks are in the mild column. Mild blur
   ({{A:synthetic.blur.pooled.mild.recall.value|.2f}}), mild truncation
   ({{A:synthetic.idle.pooled.mild.recall.value|.2f}}), mild sensor faults
@@ -89,17 +91,69 @@ What this shows:
   ({{A:synthetic.motion_mismatch.by_fault.actions_shuffled.mild.recall.value|.2f}}) mostly
   pass. At the {{cfg:eval.target_fpr|pct}} budget these faults are as small as the variation
   between clean episodes.
-- Camera desync is caught by its target check only
-  {{A:synthetic.timing.by_fault.camera_desync.severe.recall.value|.2f}} of the time at severe
-  strength. Some check catches it {{A:detected_by_any.camera_desync.severe.any_check.value|pct}}
-  of the time, but almost always the frozen check, because the injection holds the camera's
-  first frame for the length of the offset. That frozen stretch is an artifact of how the
-  fault is simulated, so for desync the target column is the honest number. For the other
-  faults, the "any" value is what matters for a filter and the target value says whether the
-  reason given is right.
+- Camera desync is now injected as a shift: the late camera shows what it saw a fixed
+  offset earlier, and the episode is trimmed so that no frame is held or repeated (see the
+  camera desync table below). For the other faults, the "any" value is what matters for a
+  filter and the target value says whether the reason given is right.
 - Precision on injected faults is high for every check, but that is at an even mix of faulty
   and clean episodes by construction. Real faults are rarer, so real precision will be lower.
   Only the hand labels can measure it.
+
+### Camera desync: which check catches it
+
+Share of injected desync episodes flagged by each check (held-out split). Blank, blur and
+sensor flag at most a few percent of them and are left out.
+
+| Strength | Offset | timing (target) | camera_drift | idle | motion_mismatch | frozen | Any check |
+|---|---|---|---|---|---|---|---|
+| mild | {{cfg:faults.camera_desync.mild.offset_s}} s | {{A:detected_by_any.camera_desync.mild.by_check.timing|.2f}} | {{A:detected_by_any.camera_desync.mild.by_check.camera_drift|.2f}} | {{A:detected_by_any.camera_desync.mild.by_check.idle|.2f}} | {{A:detected_by_any.camera_desync.mild.by_check.motion_mismatch|.2f}} | {{A:detected_by_any.camera_desync.mild.by_check.frozen|.2f}} | {{A:detected_by_any.camera_desync.mild.any_check.value|.2f}} |
+| medium | {{cfg:faults.camera_desync.medium.offset_s}} s | {{A:detected_by_any.camera_desync.medium.by_check.timing|.2f}} | {{A:detected_by_any.camera_desync.medium.by_check.camera_drift|.2f}} | {{A:detected_by_any.camera_desync.medium.by_check.idle|.2f}} | {{A:detected_by_any.camera_desync.medium.by_check.motion_mismatch|.2f}} | {{A:detected_by_any.camera_desync.medium.by_check.frozen|.2f}} | {{A:detected_by_any.camera_desync.medium.any_check.value|.2f}} |
+| severe | {{cfg:faults.camera_desync.severe.offset_s}} s | {{A:detected_by_any.camera_desync.severe.by_check.timing|.2f}} | {{A:detected_by_any.camera_desync.severe.by_check.camera_drift|.2f}} | {{A:detected_by_any.camera_desync.severe.by_check.idle|.2f}} | {{A:detected_by_any.camera_desync.severe.by_check.motion_mismatch|.2f}} | {{A:detected_by_any.camera_desync.severe.by_check.frozen|.2f}} | {{A:detected_by_any.camera_desync.severe.any_check.value|.2f}} |
+
+The frozen check barely fires now that no frame is held. The timing check is the only one that
+measures the lag itself, and it is the number to trust here. The camera drift and idle flags
+come from the trimming, not from the lag. Each camera keeps the {{cfg:cache.thumbs_per_episode}}
+thumbnails cached at decode time, and the trim drops the first or the last of them (more on
+short episodes), which moves the camera's average view. The trimmed episode is also shorter and shows less change between
+its first and last frames. A real late camera would not lose a thumbnail, so those flags would
+not happen in the wild. Timing recall is low, and the next section shows why: on two of the
+four cameras the sync test is effectively off.
+
+### Why the sync test is off on two cameras
+
+For each camera, the timing check finds the lag at which image motion best matches joint speed,
+searching up to {{fitted:A:timing.sync_search_s|.1f}} s either way. A camera's tolerance is
+the {{cfg:checks.timing.sync_quantile}}th percentile of the lags it shows on clean tuning
+episodes, leaving out estimates whose correlation is below
+{{fitted:A:timing.sync_min_corr|.1f}}. Every clean estimate:
+
+{{figure:A:sync_lags.png}}
+
+- On `cam_high` and `cam_left_wrist` every kept estimate stays close to zero, so the
+  tolerances are {{fitted:A:timing.sync_tolerance_s.cam_high|.2f}} s and
+  {{fitted:A:timing.sync_tolerance_s.cam_left_wrist|.2f}} s.
+- On `cam_low`, {{fitted:A:timing.sync_summary.cam_low.n_used_at_edge}} of the
+  {{fitted:A:timing.sync_summary.cam_low.n_used}} kept estimates
+  ({{fitted:A:timing.sync_summary.cam_low.frac_used_at_edge|pct}}) sit at the edge of the
+  search range and more are spread toward it, almost all on the negative side: the image
+  would be moving well before the joints. A clean recording does not have a camera that far
+  ahead, so these are not real lags. The search has locked onto the wrong correlation peak,
+  likely because this view's image motion follows the joints only loosely: its median
+  correlation is {{fitted:A:timing.sync_summary.cam_low.median_corr|.2f}}, against
+  {{fitted:A:timing.sync_summary.cam_high.median_corr|.2f}} on `cam_high`. The wrong
+  estimates are not weak (median correlation at the edge
+  {{fitted:A:timing.sync_summary.cam_low.median_corr_at_edge|.2f}}), so the minimum
+  correlation filter keeps them.
+- On `cam_right_wrist` the estimates are clean except for
+  {{fitted:A:timing.sync_summary.cam_right_wrist.n_used_at_edge}} at the edge
+  ({{fitted:A:timing.sync_summary.cam_right_wrist.frac_used_at_edge|pct}} of kept estimates).
+
+A high percentile lets through only the very top of the distribution, so a handful of edge
+estimates is enough to set the tolerance to the whole search range. On both cameras the
+tolerance is {{fitted:A:timing.sync_tolerance_s.cam_low|.1f}} s, and no injected lag can
+exceed it. Dropping estimates at the search edge before taking the percentile, or using a
+robust spread instead of a high percentile, would likely fix this. Neither was applied,
+because the checks are frozen at `frozen-v1` for the clean test.
 
 ### What averages hide
 
@@ -110,12 +164,8 @@ positive rate well above it). The full breakdown by camera, task and episode len
 
 {{table:A:callouts}}
 
-The timing check misses every severe desync on `cam_low` and `cam_right_wrist`. Its sync test
-estimates the lag between image motion and joint speed, and its tolerance is fitted per camera
-on clean episodes. On those two cameras the clean lag estimates are noisy, likely because
-`cam_low` sees little of the arm and the right wrist image moves as a whole with the arm. The
-fitted tolerance (in `fitted_state.json`) reaches the full search range, so the sync test is
-effectively off for them. Medium blur on the right wrist
+The timing check misses every severe desync on `cam_low` and `cam_right_wrist`, for the reason
+in the previous section. Medium blur on the right wrist
 camera and camera shifts on the wrist cameras are the other weak spots: wrist views already
 change a lot from frame to frame, so an injected change stands out less. None of this is
 visible in the overall recall.
@@ -204,6 +254,127 @@ episodes whose reward reaches one, minus any the blind check disputed):
 
 {{table:B:ship}}
 
+## Clean test, set C: {{C:dataset}}
+
+{{C:description}}
+
+Set A's held-out numbers stopped being a clean test once the checks were revised after
+looking at them. Set C is the clean test. Before it was downloaded, the check code,
+`checks.yaml` and the threshold rule were tagged `frozen-v1`. Set C was then run once at that
+tag, and nothing was changed afterwards. The tag also holds set C's entry in `checks.yaml`,
+which lists only its repos and a description: no overrides and no disabled checks.
+
+Frozen does not mean set A's thresholds are reused. Set C is a different robot with different
+joints and cameras, so per-channel and per-camera baselines cannot carry over. The same rule
+fits them on set C's own tuning half, exactly as for sets A and B. What is frozen is every line
+of code and every setting. The results below are the first and only run.
+
+{{C:n_episodes}} episodes ({{C:ship.hours_total|.2f}} h), split {{C:n_tune}} tune / {{C:n_heldout}}
+held-out.
+
+### Thresholds
+
+{{table:C:thresholds}}
+
+### Injected faults, held-out split
+
+{{table:C:synthetic}}
+
+{{figure:C:pr_curves.png}}
+
+{{table:C:by_fault}}
+
+What carried over to a new robot, with nothing retuned by hand:
+
+- Black frames, timestamp gaps, NaNs and zeroed actions are caught at every strength, as on
+  set A. Frozen frames, shuffled actions and the other sensor faults go from partly caught at
+  mild to nearly always caught at severe.
+- Camera desync works far better than on set A: the timing check catches
+  {{C:synthetic.timing.by_fault.camera_desync.mild.recall.value|.2f}},
+  {{C:synthetic.timing.by_fault.camera_desync.medium.recall.value|.2f}} and
+  {{C:synthetic.timing.by_fault.camera_desync.severe.recall.value|.2f}} of mild, medium and
+  severe desyncs. Both SO-100 cameras give clean lag estimates (no kept estimate at the
+  search edge), so the tolerances stay at
+  {{fitted:C:timing.sync_tolerance_s.top|.2f}} s and
+  {{fitted:C:timing.sync_tolerance_s.wrist|.2f}} s. That supports the explanation given for
+  set A: the timing check works when the lag estimates are clean.
+
+What broke:
+
+- **The idle check never fires.** Recall is zero at every strength, and the tuned threshold
+  ({{C:thresholds.idle.tuned|.2f}}) is the highest score the check can give, so nothing can
+  exceed it. The threshold rule assumes the tuning half is clean, and on set C it is not.
+  These are the highest idle scores among real episodes:
+
+{{top:C:idle:7}}
+
+  Every episode in the table has zero joint motion, and several in the tuning half last under
+  a second. The idle check rates them as idle as an episode can be, but the rule reads them
+  as normal clean episodes and sets the threshold above them, which also lets the held-out
+  ones through.
+- **Camera shifts are missed.** The camera drift threshold is
+  {{C:thresholds.camera_drift.tuned|.1f}}, against {{A:thresholds.camera_drift.tuned|.1f}} on
+  set A. The tuning episodes with the highest drift scores are the same motionless
+  recordings (`svla_so100_sorting/000023` and `svla_so100_sorting/000008`), so the threshold
+  rose until only large changes stand out: a swapped camera, and some severe shifts of the
+  `top` camera. Shifts of the wrist camera are never caught:
+
+{{slices:C:camera_drift:fault_camera}}
+
+- **Blur on the wrist camera is invisible.** The blur check catches every injected blur on
+  `top` and none on `wrist`:
+
+{{slices:C:blur:fault_camera}}
+
+  The wrist camera's frames are already soft and vary a lot. Its baseline log Laplacian
+  variance is {{fitted:C:blur.wrist.median_log_lapvar|.2f}} with a spread of
+  {{fitted:C:blur.wrist.scale|.2f}}, against {{fitted:C:blur.top.median_log_lapvar|.2f}}
+  and {{fitted:C:blur.top.scale|.2f}} for `top`. Injected blur does not push a wrist frame
+  {{cfg:checks.blur.z_max}} robust standard deviations below that baseline.
+- **Timing raises false alarms.** On held-out clean episodes the timing check flags
+  {{C:synthetic.timing.pooled.all.fpr.value|pct}}, above the
+  {{cfg:eval.target_fpr|pct}} budget. Almost every clean timing score is effectively zero,
+  so the threshold landed at {{C:thresholds.timing.tuned|.2g}} s, and tiny residues that
+  grow with episode length (likely rounding in the stored timestamps) now cross it. These are
+  the timing flags on real episodes:
+
+{{top:C:timing:6}}
+
+  The top rows are flagged for a camera lag just past the minimum tolerance. The rest have
+  scores that are zero in practice.
+
+### What averages hide
+
+{{table:C:callouts}}
+
+### Real episodes
+
+{{table:C:real}}
+
+### Ship / no-ship
+
+{{table:C:ship}}
+
+The checks would reject {{C:ship.reject_rate_all.value|pct}} of set C. What they found on
+real episodes:
+
+- The motion mismatch check flagged `svla_so100_stacking/000055` (failure strips below): the
+  robot's joint readings stay at zero for the whole episode while a person's hand moves the
+  cubes. That is a real bad episode in a public dataset, caught by a check whose code and
+  settings were never changed for this robot.
+- The other episodes with zero joint motion in the idle table are likely real problems too.
+  Apart from that one, only `svla_so100_sorting/000023` was flagged, by camera drift, and it
+  sits in the tuning half. The idle check scored them all as maximally idle, and the threshold
+  rule then hid them.
+
+The lesson from the clean test is about calibration, not about any single check. The
+threshold rule assumes the tuning half is clean, and a public dataset is not. A few broken
+recordings in the tuning half were enough to switch off the idle check and blunt camera
+drift. The fix is to clean the tuning half before fitting (for example, drop episodes with no
+joint motion or with almost no frames, which no check needs to learn from), or to fit
+thresholds with a rule that a few outliers cannot move. Neither was applied: the checks stay
+at `frozen-v1`, and these are the results of the one run.
+
 ## Changes after the first run
 
 The first full run (commit `b6a4b87`, results kept in [`docs/first_run`](docs/first_run))
@@ -229,16 +400,25 @@ exposed problems that the unit tests had not:
   pooled. A rounding error in the threshold rule also made every DROID threshold stricter than
   the budget.
 
-Severe recall on injected faults, first run and now:
+Recall on injected faults by strength, first run and now (held-out split):
 
-| Check | First run | Now |
-|---|---|---|
-| motion_mismatch | {{A0:synthetic.motion_mismatch.pooled.severe.recall.value|.2f}} | {{A:synthetic.motion_mismatch.pooled.severe.recall.value|.2f}} |
-| timing | {{A0:synthetic.timing.pooled.severe.recall.value|.2f}} | {{A:synthetic.timing.pooled.severe.recall.value|.2f}} |
-| sensor | {{A0:synthetic.sensor.pooled.severe.recall.value|.2f}} | {{A:synthetic.sensor.pooled.severe.recall.value|.2f}} |
+| Check | Mild, first run | Mild, now | Medium, first run | Medium, now | Severe, first run | Severe, now |
+|---|---|---|---|---|---|---|
+| motion_mismatch | {{A0:synthetic.motion_mismatch.pooled.mild.recall.value|.2f}} | {{A:synthetic.motion_mismatch.pooled.mild.recall.value|.2f}} | {{A0:synthetic.motion_mismatch.pooled.medium.recall.value|.2f}} | {{A:synthetic.motion_mismatch.pooled.medium.recall.value|.2f}} | {{A0:synthetic.motion_mismatch.pooled.severe.recall.value|.2f}} | {{A:synthetic.motion_mismatch.pooled.severe.recall.value|.2f}} |
+| timing, timestamp gaps | {{A0:synthetic.timing.by_fault.timestamp_gap.mild.recall.value|.2f}} | {{A:synthetic.timing.by_fault.timestamp_gap.mild.recall.value|.2f}} | {{A0:synthetic.timing.by_fault.timestamp_gap.medium.recall.value|.2f}} | {{A:synthetic.timing.by_fault.timestamp_gap.medium.recall.value|.2f}} | {{A0:synthetic.timing.by_fault.timestamp_gap.severe.recall.value|.2f}} | {{A:synthetic.timing.by_fault.timestamp_gap.severe.recall.value|.2f}} |
+| sensor | {{A0:synthetic.sensor.pooled.mild.recall.value|.2f}} | {{A:synthetic.sensor.pooled.mild.recall.value|.2f}} | {{A0:synthetic.sensor.pooled.medium.recall.value|.2f}} | {{A:synthetic.sensor.pooled.medium.recall.value|.2f}} | {{A0:synthetic.sensor.pooled.severe.recall.value|.2f}} | {{A:synthetic.sensor.pooled.severe.recall.value|.2f}} |
+
+Camera desync is left out of this table because its injection changed after the first
+run (see "Camera desync: which check catches it" under set A), so the two runs did not test
+the same fault.
 
 The code of the other checks did not change. Their numbers moved slightly because tasks
 with an odd number of episodes now split at random.
+
+Before the clean test, the camera desync fault was changed to a shift (see under set A) and
+the timing check started recording every lag estimate it sees during tuning, for the figure
+in "Why the sync test is off on two cameras". Neither changes any check score: every real
+episode score and flag on sets A and B is the same as before these changes.
 
 ## Failure strips
 
@@ -250,15 +430,17 @@ hand labels are in.
 
 {{strips:B}}
 
+{{strips:C}}
+
 ## Runtime
 
 Measured on a Windows laptop (AMD Ryzen, {{bench:A:decode.machine.cpu_count}} logical cores),
 one run each, with the machine in normal use. Download time is not included.
 
-| Stage | Set A | Set B |
-|---|---|---|
-| Decode every frame once, per-frame stats, low resolution cache | {{cache:A:decode_s|min}} | {{cache:B:decode_s|min}} |
-| Fit, check every real and injected episode, evaluate, report | {{A:timings.total_s|min}} | {{B:timings.total_s|min}} |
+| Stage | Set A | Set B | Set C |
+|---|---|---|---|
+| Decode every frame once, per-frame stats, low resolution cache | {{cache:A:decode_s|min}} | {{cache:B:decode_s|min}} | {{cache:C:decode_s|min}} |
+| Fit, check every real and injected episode, evaluate, report | {{A:timings.total_s|min}} | {{B:timings.total_s|min}} | {{C:timings.total_s - timings.cache_s|min}} |
 
 Set A has {{cache:A:camera_frames}} camera frames. Before the first full run, `robocheck bench`
 decoded a sample and estimated {{bench:A:decode.decode.0.est_full_decode_min|.1f}} min to
@@ -271,10 +453,14 @@ half-hour budget. The checks themselves use
 
 ## Limitations
 
-- **The held-out split is not untouched.** The checks were revised twice after looking at
+- **Set A's held-out split is not untouched.** The checks were revised after looking at
   held-out results (see "Changes after the first run"). Every fix was calibrated on tuning
-  data only, but the decision to make it came from held-out numbers. A clean test needs data
-  the checks have never been run on.
+  data only, but the decision to make it came from held-out numbers. Set C is the clean test
+  for that reason, and it was run once with the checks frozen.
+- **The threshold rule trusts the tuning half.** Thresholds are set so that at most
+  {{cfg:eval.target_fpr|pct}} of tuning episodes are flagged, which assumes those episodes are
+  clean. On set C a few broken recordings in the tuning half switched off the idle check and
+  raised the camera drift threshold. Nothing screens the tuning half today.
 - **No hand labels yet.** The {{cfg:labeling.n_episodes}} episodes to label are drawn
   (`labels/aloha_static/sample.csv`) and the labeling tool works, but the label files are
   empty. Precision on real data, inverse-probability-weighted metrics and Cohen's kappa
@@ -289,15 +475,20 @@ half-hour budget. The checks themselves use
 - **Thresholds do not transfer.** Set A is one lab and one robot. On set B, thresholds fitted
   on half the scenes flag {{B:ship.reject_rate_heldout.value|pct}} of the other half against a
   budget of {{cfg:eval.target_fpr|pct}} per check. New sites need their own tuning episodes.
-- **Camera drift is off on set B**, and the timing check cannot measure camera sync on views
-  where little of the robot moves.
+- **Camera drift is off on set B.** On two of set A's cameras the timing check's sync tolerance
+  covers the whole search range, so it cannot catch a desync there (see "Why the sync test is
+  off on two cameras").
+- **The desync injection trims the episode.** It drops cached thumbnails and shortens the
+  episode, which makes the camera drift and idle checks fire on some desyncs for reasons a
+  real late camera would not cause. Only the timing column measures the lag.
 
 ## Reproduce
 
 ```bash
 python -m venv .venv
 .venv/bin/python -m pip install -e ".[dev,label]"   # .venv\Scripts\python on Windows
-python scripts/reproduce.py                          # tests, download, bench, run, sample, readme
+python scripts/reproduce.py                          # tests, download, bench, run, sample, clean, readme
+git checkout frozen-v1 && python scripts/reproduce.py clean   # the clean test exactly as it was run
 python -m robocheck label --dataset aloha_static     # labeling tool; labels/aloha_static/*.csv
 python -m robocheck.verify.droid sheets              # rebuild the blind DROID contact sheets
 ```
@@ -315,4 +506,6 @@ src/robocheck/verify/    blind verification of DROID failure candidates
 src/robocheck/report/    report folders, figures, README rendering
 scripts/reproduce.py     every step behind this README
 labels/                  hand labels (empty until labeled) and the DROID verification
+docs/first_run/          results of the first full run, before the checks were revised
+docs/frozen_v1/          results of the one clean-test run on set C, as written by that run
 ```

@@ -30,11 +30,13 @@ camera drift embeddings, the idle check's scene comparison and the failure strip
 
 ## Evaluation design
 
-- **Two datasets, reported separately.** Set A (aloha_static) is the controlled benchmark:
+- **Three datasets, reported separately.** Set A (aloha_static) is the controlled benchmark:
   350 episodes, 0.97 h of robot time, with injected faults. Set B
   (droid_100) answers what the checks find on messy in-the-wild data: 100
   episodes, 0.60 h. The camera drift check is off on set B, because every DROID
-  episode is recorded in a different scene and a camera has no usual view to drift from.
+  episode is recorded in a different scene and a camera has no usual view to drift from. Set C
+  (so100, 158 episodes, a different robot) is the clean test: it was run
+  once with the checks frozen, after all the changes made while looking at set A.
 - **Split.** Episodes are split 50% tune and the rest held out,
   stratified by task. Baselines and thresholds come from the tune split; every reported metric
   comes from the held-out split.
@@ -99,7 +101,7 @@ ALOHA static bimanual teleoperation, 6 tasks. Controlled benchmark (set A): synt
 | frozen | frozen | 0.78 [0.68, 0.88] | 0.77 [0.65, 0.87] | 1.00 [1.00, 1.00] | 0.99 [0.98, 1.00] | 0.92 [0.88, 0.95] | 0.01 [0.00, 0.02] |
 | blur | blur | 0.42 [0.30, 0.55] | 0.82 [0.72, 0.92] | 1.00 [1.00, 1.00] | 0.99 [0.96, 1.00] | 0.85 [0.81, 0.88] | 0.02 [0.00, 0.04] |
 | motion_mismatch | actions_zeroed, actions_shuffled | 0.26 [0.18, 0.34] | 0.75 [0.68, 0.82] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 0.80 [0.77, 0.83] | 0.00 [0.00, 0.00] |
-| timing | timestamp_gap, camera_desync | 0.54 [0.47, 0.62] | 0.65 [0.57, 0.73] | 0.77 [0.69, 0.83] | 0.99 [0.97, 1.00] | 0.79 [0.75, 0.82] | 0.02 [0.00, 0.04] |
+| timing | timestamp_gap, camera_desync | 0.53 [0.46, 0.61] | 0.65 [0.57, 0.73] | 0.77 [0.69, 0.83] | 0.99 [0.97, 1.00] | 0.78 [0.75, 0.81] | 0.02 [0.00, 0.04] |
 | camera_drift | camera_shift, camera_swap | 0.68 [0.60, 0.76] | 0.82 [0.76, 0.89] | 0.91 [0.86, 0.96] | 0.99 [0.97, 1.00] | 0.89 [0.86, 0.91] | 0.03 [0.01, 0.05] |
 | idle | truncation | 0.23 [0.13, 0.33] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 0.98 [0.95, 1.00] | 0.85 [0.81, 0.88] | 0.02 [0.00, 0.05] |
 | sensor | sensor_nan, sensor_spike, sensor_flatline, sensor_clip | 0.29 [0.24, 0.34] | 0.58 [0.52, 0.64] | 0.86 [0.82, 0.91] | 1.00 [0.99, 1.00] | 0.73 [0.70, 0.76] | 0.01 [0.00, 0.02] |
@@ -117,7 +119,7 @@ By fault. Each cell is the target check's recall, then the share caught by any c
 | actions_zeroed | motion_mismatch | 0.50 [0.38, 0.62] / any: 0.92 [0.85, 0.98] | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] |
 | actions_shuffled | motion_mismatch | 0.02 [0.00, 0.05] / any: 0.33 [0.22, 0.45] | 0.50 [0.38, 0.62] / any: 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] |
 | timestamp_gap | timing | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] |
-| camera_desync | timing | 0.08 [0.02, 0.15] / any: 0.98 [0.95, 1.00] | 0.30 [0.18, 0.42] / any: 1.00 [1.00, 1.00] | 0.53 [0.40, 0.65] / any: 1.00 [1.00, 1.00] |
+| camera_desync | timing | 0.07 [0.02, 0.13] / any: 0.28 [0.17, 0.40] | 0.30 [0.18, 0.42] / any: 0.47 [0.33, 0.60] | 0.53 [0.40, 0.65] / any: 0.77 [0.65, 0.87] |
 | camera_shift | camera_drift | 0.37 [0.25, 0.48] / any: 0.45 [0.33, 0.57] | 0.65 [0.52, 0.77] / any: 0.67 [0.53, 0.78] | 0.82 [0.72, 0.92] / any: 0.88 [0.80, 0.97] |
 | camera_swap | camera_drift | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] |
 | truncation | idle | 0.23 [0.13, 0.33] / any: 0.52 [0.38, 0.65] | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] |
@@ -130,9 +132,9 @@ By fault. Each cell is the target check's recall, then the share caught by any c
 What this shows:
 
 - Faults that break a signal outright are caught at every strength: black frames, timestamp
-  gaps, swapped cameras and NaNs. Every severe fault is caught by some check at least
-  78% of the time (the lowest is
-  clipped sensor readings).
+  gaps, swapped cameras and NaNs. Every severe fault except camera desync (covered below) is
+  caught by some check at least 78%
+  of the time (the lowest is clipped sensor readings).
 - The differences between checks are in the mild column. Mild blur
   (0.42), mild truncation
   (0.23), mild sensor faults
@@ -140,17 +142,69 @@ What this shows:
   (0.02) mostly
   pass. At the 2% budget these faults are as small as the variation
   between clean episodes.
-- Camera desync is caught by its target check only
-  0.53 of the time at severe
-  strength. Some check catches it 100%
-  of the time, but almost always the frozen check, because the injection holds the camera's
-  first frame for the length of the offset. That frozen stretch is an artifact of how the
-  fault is simulated, so for desync the target column is the honest number. For the other
-  faults, the "any" value is what matters for a filter and the target value says whether the
-  reason given is right.
+- Camera desync is now injected as a shift: the late camera shows what it saw a fixed
+  offset earlier, and the episode is trimmed so that no frame is held or repeated (see the
+  camera desync table below). For the other faults, the "any" value is what matters for a
+  filter and the target value says whether the reason given is right.
 - Precision on injected faults is high for every check, but that is at an even mix of faulty
   and clean episodes by construction. Real faults are rarer, so real precision will be lower.
   Only the hand labels can measure it.
+
+### Camera desync: which check catches it
+
+Share of injected desync episodes flagged by each check (held-out split). Blank, blur and
+sensor flag at most a few percent of them and are left out.
+
+| Strength | Offset | timing (target) | camera_drift | idle | motion_mismatch | frozen | Any check |
+|---|---|---|---|---|---|---|---|
+| mild | 0.3 s | 0.07 | 0.17 | 0.03 | 0.02 | 0.00 | 0.28 |
+| medium | 0.8 s | 0.30 | 0.18 | 0.02 | 0.05 | 0.03 | 0.47 |
+| severe | 1.5 s | 0.53 | 0.37 | 0.12 | 0.08 | 0.02 | 0.77 |
+
+The frozen check barely fires now that no frame is held. The timing check is the only one that
+measures the lag itself, and it is the number to trust here. The camera drift and idle flags
+come from the trimming, not from the lag. Each camera keeps the 8
+thumbnails cached at decode time, and the trim drops the first or the last of them (more on
+short episodes), which moves the camera's average view. The trimmed episode is also shorter and shows less change between
+its first and last frames. A real late camera would not lose a thumbnail, so those flags would
+not happen in the wild. Timing recall is low, and the next section shows why: on two of the
+four cameras the sync test is effectively off.
+
+### Why the sync test is off on two cameras
+
+For each camera, the timing check finds the lag at which image motion best matches joint speed,
+searching up to 2.0 s either way. A camera's tolerance is
+the 99.5th percentile of the lags it shows on clean tuning
+episodes, leaving out estimates whose correlation is below
+0.2. Every clean estimate:
+
+![sync_lags.png](docs/figures/A/sync_lags.png)
+
+- On `cam_high` and `cam_left_wrist` every kept estimate stays close to zero, so the
+  tolerances are 0.46 s and
+  0.99 s.
+- On `cam_low`, 19 of the
+  161 kept estimates
+  (12%) sit at the edge of the
+  search range and more are spread toward it, almost all on the negative side: the image
+  would be moving well before the joints. A clean recording does not have a camera that far
+  ahead, so these are not real lags. The search has locked onto the wrong correlation peak,
+  likely because this view's image motion follows the joints only loosely: its median
+  correlation is 0.48, against
+  0.64 on `cam_high`. The wrong
+  estimates are not weak (median correlation at the edge
+  0.35), so the minimum
+  correlation filter keeps them.
+- On `cam_right_wrist` the estimates are clean except for
+  4 at the edge
+  (2% of kept estimates).
+
+A high percentile lets through only the very top of the distribution, so a handful of edge
+estimates is enough to set the tolerance to the whole search range. On both cameras the
+tolerance is 2.0 s, and no injected lag can
+exceed it. Dropping estimates at the search edge before taking the percentile, or using a
+robust spread instead of a high percentile, would likely fix this. Neither was applied,
+because the checks are frozen at `frozen-v1` for the clean test.
 
 ### What averages hide
 
@@ -169,12 +223,8 @@ positive rate well above it). The full breakdown by camera, task and episode len
 | camera_drift | medium | recall | fault_camera = cam_low | 16 | 0.56 [0.31, 0.81] | 0.82 |
 
 
-The timing check misses every severe desync on `cam_low` and `cam_right_wrist`. Its sync test
-estimates the lag between image motion and joint speed, and its tolerance is fitted per camera
-on clean episodes. On those two cameras the clean lag estimates are noisy, likely because
-`cam_low` sees little of the arm and the right wrist image moves as a whole with the arm. The
-fitted tolerance (in `fitted_state.json`) reaches the full search range, so the sync test is
-effectively off for them. Medium blur on the right wrist
+The timing check misses every severe desync on `cam_low` and `cam_right_wrist`, for the reason
+in the previous section. Medium blur on the right wrist
 camera and camera shifts on the wrist cameras are the other weak spots: wrist views already
 change a lot from frame to frame, so an injected change stands out less. None of this is
 visible in the overall recall.
@@ -363,6 +413,213 @@ episodes whose reward reaches one, minus any the blind check disputed):
 | frozen | 0 | 0 | 0.000 |
 
 
+## Clean test, set C: so100
+
+SO-100 single-arm teleoperation, 3 tasks (pick and place, stacking, sorting), recorded by Hugging Face. Clean test set (set C): run once with the checks frozen at tag frozen-v1, nothing changed afterwards.
+
+Set A's held-out numbers stopped being a clean test once the checks were revised after
+looking at them. Set C is the clean test. Before it was downloaded, the check code,
+`checks.yaml` and the threshold rule were tagged `frozen-v1`. Set C was then run once at that
+tag, and nothing was changed afterwards. The tag also holds set C's entry in `checks.yaml`,
+which lists only its repos and a description: no overrides and no disabled checks.
+
+Frozen does not mean set A's thresholds are reused. Set C is a different robot with different
+joints and cameras, so per-channel and per-camera baselines cannot carry over. The same rule
+fits them on set C's own tuning half, exactly as for sets A and B. What is frozen is every line
+of code and every setting. The results below are the first and only run.
+
+158 episodes (0.73 h), split 79 tune / 79
+held-out.
+
+### Thresholds
+
+| Check | Default | Tuned | Rule | Tune-split flag rate |
+|---|---|---|---|---|
+| blank | 0 | 0 | clean_fpr | 0.000 |
+| frozen | 0.3 | 0.03333 | clean_fpr | 0.000 |
+| blur | 0.1 | 0 | clean_fpr | 0.000 |
+| motion_mismatch | 0.1 | 0.04286 | clean_fpr | 0.013 |
+| timing | 0.05 | 2.495e-05 | clean_fpr | 0.013 |
+| camera_drift | 4 | 22.34 | clean_fpr | 0.013 |
+| idle | 0.6 | 1 | clean_fpr | 0.000 |
+| sensor | 1 | 0.7519 | clean_fpr | 0.013 |
+
+
+### Injected faults, held-out split
+
+| Check | Faults | mild recall | medium recall | severe recall | Precision (all) | F1 (all) | Clean FPR |
+|---|---|---|---|---|---|---|---|
+| blank | black | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 0.00 [0.00, 0.00] |
+| frozen | frozen | 0.70 [0.58, 0.82] | 0.87 [0.77, 0.95] | 0.95 [0.88, 1.00] | 1.00 [1.00, 1.00] | 0.91 [0.87, 0.94] | 0.00 [0.00, 0.00] |
+| blur | blur | 0.52 [0.38, 0.65] | 0.45 [0.33, 0.57] | 0.42 [0.30, 0.55] | 1.00 [1.00, 1.00] | 0.63 [0.55, 0.70] | 0.00 [0.00, 0.00] |
+| motion_mismatch | actions_zeroed, actions_shuffled | 0.64 [0.57, 0.71] | 0.97 [0.95, 1.00] | 0.99 [0.97, 1.00] | 1.00 [0.99, 1.00] | 0.93 [0.91, 0.94] | 0.01 [0.00, 0.04] |
+| timing | timestamp_gap, camera_desync | 0.93 [0.88, 0.97] | 0.98 [0.96, 1.00] | 0.99 [0.97, 1.00] | 0.99 [0.97, 1.00] | 0.98 [0.96, 0.99] | 0.06 [0.01, 0.11] |
+| camera_drift | camera_shift, camera_swap | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.60 [0.54, 0.66] | 1.00 [1.00, 1.00] | 0.46 [0.42, 0.50] | 0.00 [0.00, 0.00] |
+| idle | truncation | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | n/a | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| sensor | sensor_nan, sensor_spike, sensor_flatline, sensor_clip | 0.38 [0.34, 0.43] | 0.85 [0.80, 0.89] | 0.97 [0.94, 1.00] | 1.00 [1.00, 1.00] | 0.85 [0.82, 0.87] | 0.00 [0.00, 0.00] |
+
+
+![pr_curves.png](docs/figures/C/pr_curves.png)
+
+| Fault | Target check | mild | medium | severe |
+|---|---|---|---|---|
+| black | blank | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] |
+| frozen | frozen | 0.70 [0.58, 0.82] / any: 0.73 [0.62, 0.85] | 0.87 [0.77, 0.95] / any: 0.87 [0.77, 0.95] | 0.95 [0.88, 1.00] / any: 0.97 [0.92, 1.00] |
+| blur | blur | 0.52 [0.38, 0.65] / any: 0.57 [0.43, 0.68] | 0.45 [0.33, 0.57] / any: 0.47 [0.35, 0.58] | 0.42 [0.30, 0.55] / any: 0.45 [0.33, 0.58] |
+| actions_zeroed | motion_mismatch | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] |
+| actions_shuffled | motion_mismatch | 0.28 [0.17, 0.40] / any: 0.87 [0.77, 0.95] | 0.95 [0.88, 1.00] / any: 0.98 [0.95, 1.00] | 0.98 [0.95, 1.00] / any: 0.98 [0.95, 1.00] |
+| timestamp_gap | timing | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] |
+| camera_desync | timing | 0.85 [0.75, 0.93] / any: 0.87 [0.77, 0.95] | 0.97 [0.92, 1.00] / any: 0.98 [0.95, 1.00] | 0.98 [0.95, 1.00] / any: 1.00 [1.00, 1.00] |
+| camera_shift | camera_drift | 0.00 [0.00, 0.00] / any: 0.05 [0.00, 0.12] | 0.00 [0.00, 0.00] / any: 0.07 [0.02, 0.13] | 0.20 [0.10, 0.30] / any: 0.25 [0.15, 0.37] |
+| camera_swap | camera_drift | n/a | n/a | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] |
+| truncation | idle | 0.00 [0.00, 0.00] / any: 0.28 [0.17, 0.40] | 0.00 [0.00, 0.00] / any: 0.35 [0.23, 0.47] | 0.00 [0.00, 0.00] / any: 0.53 [0.40, 0.65] |
+| sensor_nan | sensor | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] / any: 1.00 [1.00, 1.00] |
+| sensor_spike | sensor | 0.17 [0.08, 0.27] / any: 0.43 [0.30, 0.55] | 0.98 [0.95, 1.00] / any: 0.98 [0.95, 1.00] | 0.97 [0.92, 1.00] / any: 0.98 [0.95, 1.00] |
+| sensor_flatline | sensor | 0.28 [0.18, 0.40] / any: 0.32 [0.22, 0.43] | 0.78 [0.67, 0.88] / any: 0.80 [0.70, 0.90] | 0.97 [0.92, 1.00] / any: 0.98 [0.95, 1.00] |
+| sensor_clip | sensor | 0.08 [0.02, 0.17] / any: 0.13 [0.05, 0.22] | 0.62 [0.50, 0.73] / any: 0.63 [0.52, 0.75] | 0.95 [0.88, 1.00] / any: 0.98 [0.95, 1.00] |
+
+
+What carried over to a new robot, with nothing retuned by hand:
+
+- Black frames, timestamp gaps, NaNs and zeroed actions are caught at every strength, as on
+  set A. Frozen frames, shuffled actions and the other sensor faults go from partly caught at
+  mild to nearly always caught at severe.
+- Camera desync works far better than on set A: the timing check catches
+  0.85,
+  0.97 and
+  0.98 of mild, medium and
+  severe desyncs. Both SO-100 cameras give clean lag estimates (no kept estimate at the
+  search edge), so the tolerances stay at
+  0.25 s and
+  0.30 s. That supports the explanation given for
+  set A: the timing check works when the lag estimates are clean.
+
+What broke:
+
+- **The idle check never fires.** Recall is zero at every strength, and the tuned threshold
+  (1.00) is the highest score the check can give, so nothing can
+  exceed it. The threshold rule assumes the tuning half is clean, and on set C it is not.
+  These are the highest idle scores among real episodes:
+
+| Episode | Split | Duration (s) | Score | Threshold | Flagged | Details |
+|---|---|---|---|---|---|---|
+| `svla_so100_stacking/000037` | tune | 0.47 | 1 | 1 | no | ratio_duration=0.033, ratio_motion=0.0, ratio_scene_change=0.213, worst=motion, reference=task |
+| `svla_so100_stacking/000020` | tune | 0.03 | 1 | 1 | no | ratio_duration=0.002, ratio_motion=0.0, ratio_scene_change=0.0, worst=motion, reference=task |
+| `svla_so100_sorting/000023` | tune | 1.70 | 1 | 1 | no | ratio_duration=0.075, ratio_motion=0.0, ratio_scene_change=0.145, worst=motion, reference=task |
+| `svla_so100_stacking/000038` | tune | 0.93 | 1 | 1 | no | ratio_duration=0.066, ratio_motion=0.0, ratio_scene_change=0.227, worst=motion, reference=task |
+| `svla_so100_stacking/000055` | heldout | 4.70 | 1 | 1 | no | ratio_duration=0.335, ratio_motion=0.0, ratio_scene_change=0.362, worst=motion, reference=task |
+| `svla_so100_sorting/000008` | tune | 11.30 | 1 | 1 | no | ratio_duration=0.499, ratio_motion=0.0, ratio_scene_change=0.097, worst=motion, reference=task |
+| `svla_so100_stacking/000039` | heldout | 14.47 | 1 | 1 | no | ratio_duration=1.03, ratio_motion=0.0, ratio_scene_change=3.672, worst=motion, reference=task |
+
+  Every episode in the table has zero joint motion, and several in the tuning half last under
+  a second. The idle check rates them as idle as an episode can be, but the rule reads them
+  as normal clean episodes and sets the threshold above them, which also lets the held-out
+  ones through.
+- **Camera shifts are missed.** The camera drift threshold is
+  22.3, against 5.6 on
+  set A. The tuning episodes with the highest drift scores are the same motionless
+  recordings (`svla_so100_sorting/000023` and `svla_so100_sorting/000008`), so the threshold
+  rose until only large changes stand out: a swapped camera, and some severe shifts of the
+  `top` camera. Shifts of the wrist camera are never caught:
+
+| fault_camera | mild | medium | severe |
+|---|---|---|---|
+| top | 0.00 [0.00, 0.00], n=23 | 0.00 [0.00, 0.00], n=30 | 0.55 [0.32, 0.73], n=22 |
+| top,wrist | n/a | n/a | 1.00 [1.00, 1.00], n=60 |
+| wrist | 0.00 [0.00, 0.00], n=37 | 0.00 [0.00, 0.00], n=30 | 0.00 [0.00, 0.00], n=38 |
+
+- **Blur on the wrist camera is invisible.** The blur check catches every injected blur on
+  `top` and none on `wrist`:
+
+| fault_camera | mild | medium | severe |
+|---|---|---|---|
+| top | 1.00 [1.00, 1.00], n=31 | 1.00 [1.00, 1.00], n=27 | 1.00 [1.00, 1.00], n=25 |
+| wrist | 0.00 [0.00, 0.00], n=29 | 0.00 [0.00, 0.00], n=33 | 0.00 [0.00, 0.00], n=35 |
+
+  The wrist camera's frames are already soft and vary a lot. Its baseline log Laplacian
+  variance is 2.63 with a spread of
+  0.89, against 5.19
+  and 0.25 for `top`. Injected blur does not push a wrist frame
+  3.0 robust standard deviations below that baseline.
+- **Timing raises false alarms.** On held-out clean episodes the timing check flags
+  6%, above the
+  2% budget. Almost every clean timing score is effectively zero,
+  so the threshold landed at 2.5e-05 s, and tiny residues that
+  grow with episode length (likely rounding in the stored timestamps) now cross it. These are
+  the timing flags on real episodes:
+
+| Episode | Split | Duration (s) | Score | Threshold | Flagged | Details |
+|---|---|---|---|---|---|---|
+| `svla_so100_sorting/000036` | heldout | 20.67 | 0.05 | 2.5e-05 | yes | data_missing=0, data_nonmonotonic=0, drift_s=0.0, video_missing=0, count_mismatch=0, lag_s_top=0.3, lag_s_wrist=0.0, sync_excess_s=0.05 |
+| `svla_so100_stacking/000004` | heldout | 11.10 | 0.05 | 2.5e-05 | yes | data_missing=0, data_nonmonotonic=0, drift_s=0.0, video_missing=0, count_mismatch=0, lag_s_top=0.3, lag_s_wrist=0.1, sync_excess_s=0.05 |
+| `svla_so100_sorting/000000` | tune | 32.07 | 3.06e-05 | 2.5e-05 | yes | data_missing=0, data_nonmonotonic=0, drift_s=0.0, video_missing=0, count_mismatch=0, lag_s_top=0.1, lag_s_wrist=0.1, sync_excess_s=0.0 |
+| `svla_so100_sorting/000021` | heldout | 28.40 | 2.71e-05 | 2.5e-05 | yes | data_missing=0, data_nonmonotonic=0, drift_s=0.0, video_missing=0, count_mismatch=0, lag_s_top=0.1, lag_s_wrist=0.1, sync_excess_s=0.0 |
+| `svla_so100_sorting/000011` | heldout | 27.57 | 2.63e-05 | 2.5e-05 | yes | data_missing=0, data_nonmonotonic=0, drift_s=0.0, video_missing=0, count_mismatch=0, lag_s_top=0.1, lag_s_wrist=0.1, sync_excess_s=0.0 |
+| `svla_so100_sorting/000001` | heldout | 26.53 | 2.53e-05 | 2.5e-05 | yes | data_missing=0, data_nonmonotonic=0, drift_s=0.0, video_missing=0, count_mismatch=0, lag_s_top=0.1, lag_s_wrist=0.1, sync_excess_s=0.0 |
+
+  The top rows are flagged for a camera lag just past the minimum tolerance. The rest have
+  scores that are zero in practice.
+
+### What averages hide
+
+| Check | Strength | Metric | Slice | n | Slice value [95% CI] | All episodes |
+|---|---|---|---|---|---|---|
+| frozen | mild | recall | task = Put the red cube on top of the blue cube. | 21 | 0.38 [0.19, 0.57] | 0.70 |
+
+
+### Real episodes
+
+| Check | Episodes checked | Flag rate, all | Flag rate, held-out |
+|---|---|---|---|
+| blank | 158 | 0% [0, 0] | 0% [0, 0] |
+| frozen | 158 | 0% [0, 0] | 0% [0, 0] |
+| blur | 158 | 0% [0, 0] | 0% [0, 0] |
+| motion_mismatch | 157 | 1% [0, 3] | 1% [0, 4] |
+| timing | 158 | 4% [1, 7] | 6% [1, 13] |
+| camera_drift | 158 | 1% [0, 2] | 0% [0, 0] |
+| idle | 158 | 0% [0, 0] | 0% [0, 0] |
+| sensor | 158 | 1% [0, 2] | 0% [0, 0] |
+
+
+### Ship / no-ship
+
+- Episodes: 158 (0.73 h of robot time)
+- Combined reject rate, all checks (an episode counts once): 6% [3, 10], 10 episodes, 0.05 h (6.9% of hours)
+- Same, held-out split only: 8% [3, 14]
+- Per-check flag rates added up: 6.3% (the gap to the combined rate is episodes flagged by more than one check)
+
+| Check | Episodes flagged | Only reason | Hours flagged |
+|---|---|---|---|
+| timing | 6 | 6 | 0.041 |
+| motion_mismatch | 2 | 2 | 0.005 |
+| camera_drift | 1 | 1 | 0.000 |
+| sensor | 1 | 1 | 0.003 |
+| blank | 0 | 0 | 0.000 |
+| blur | 0 | 0 | 0.000 |
+| frozen | 0 | 0 | 0.000 |
+| idle | 0 | 0 | 0.000 |
+
+
+The checks would reject 6% of set C. What they found on
+real episodes:
+
+- The motion mismatch check flagged `svla_so100_stacking/000055` (failure strips below): the
+  robot's joint readings stay at zero for the whole episode while a person's hand moves the
+  cubes. That is a real bad episode in a public dataset, caught by a check whose code and
+  settings were never changed for this robot.
+- The other episodes with zero joint motion in the idle table are likely real problems too.
+  Apart from that one, only `svla_so100_sorting/000023` was flagged, by camera drift, and it
+  sits in the tuning half. The idle check scored them all as maximally idle, and the threshold
+  rule then hid them.
+
+The lesson from the clean test is about calibration, not about any single check. The
+threshold rule assumes the tuning half is clean, and a public dataset is not. A few broken
+recordings in the tuning half were enough to switch off the idle check and blunt camera
+drift. The fix is to clean the tuning half before fitting (for example, drop episodes with no
+joint motion or with almost no frames, which no check needs to learn from), or to fit
+thresholds with a rule that a few outliers cannot move. Neither was applied: the checks stay
+at `frozen-v1`, and these are the results of the one run.
+
 ## Changes after the first run
 
 The first full run (commit `b6a4b87`, results kept in [`docs/first_run`](docs/first_run))
@@ -388,16 +645,25 @@ exposed problems that the unit tests had not:
   pooled. A rounding error in the threshold rule also made every DROID threshold stricter than
   the budget.
 
-Severe recall on injected faults, first run and now:
+Recall on injected faults by strength, first run and now (held-out split):
 
-| Check | First run | Now |
-|---|---|---|
-| motion_mismatch | 0.54 | 1.00 |
-| timing | 0.14 | 0.77 |
-| sensor | 0.01 | 0.86 |
+| Check | Mild, first run | Mild, now | Medium, first run | Medium, now | Severe, first run | Severe, now |
+|---|---|---|---|---|---|---|
+| motion_mismatch | 0.04 | 0.26 | 0.46 | 0.75 | 0.54 | 1.00 |
+| timing, timestamp gaps | 0.05 | 1.00 | 0.07 | 1.00 | 0.23 | 1.00 |
+| sensor | 0.03 | 0.29 | 0.02 | 0.58 | 0.01 | 0.86 |
+
+Camera desync is left out of this table because its injection changed after the first
+run (see "Camera desync: which check catches it" under set A), so the two runs did not test
+the same fault.
 
 The code of the other checks did not change. Their numbers moved slightly because tasks
 with an odd number of episodes now split at random.
+
+Before the clean test, the camera desync fault was changed to a shift (see under set A) and
+the timing check started recording every lag estimate it sees during tuning, for the figure
+in "Why the sync test is off on two cameras". Neither changes any check score: every real
+episode score and flag on sets A and B is the same as before these changes.
 
 ## Failure strips
 
@@ -447,15 +713,32 @@ hand labels are in.
 ![strip_5_motion_mismatch.png](docs/figures/B/strip_5_motion_mismatch.png)
 
 
+**timing**, `svla_so100_sorting/000036` (real episode, task: Put the red cube in the right box and the blue cube in the left box.)
+
+![strip_1_timing.png](docs/figures/C/strip_1_timing.png)
+
+**motion_mismatch**, `svla_so100_stacking/000055` (real episode, task: Put the red cube on top of the blue cube.)
+
+![strip_2_motion_mismatch.png](docs/figures/C/strip_2_motion_mismatch.png)
+
+**sensor**, `svla_so100_stacking/000005` (real episode, task: Put the red cube on top of the blue cube.)
+
+![strip_3_sensor.png](docs/figures/C/strip_3_sensor.png)
+
+**camera_drift**, `svla_so100_sorting/000023` (real episode, task: Put the red cube in the right box and the blue cube in the left box.)
+
+![strip_4_camera_drift.png](docs/figures/C/strip_4_camera_drift.png)
+
+
 ## Runtime
 
 Measured on a Windows laptop (AMD Ryzen, 16 logical cores),
 one run each, with the machine in normal use. Download time is not included.
 
-| Stage | Set A | Set B |
-|---|---|---|
-| Decode every frame once, per-frame stats, low resolution cache | 6.6 min | 1.2 min |
-| Fit, check every real and injected episode, evaluate, report | 4.7 min | 0.5 min |
+| Stage | Set A | Set B | Set C |
+|---|---|---|---|
+| Decode every frame once, per-frame stats, low resolution cache | 6.6 min | 1.2 min | 1.7 min |
+| Fit, check every real and injected episode, evaluate, report | 7.0 min | 0.5 min | 2.6 min |
 
 Set A has 699600 camera frames. Before the first full run, `robocheck bench`
 decoded a sample and estimated 27.6 min to
@@ -463,15 +746,19 @@ decode set A with stats at native resolution and
 8.7 min at 320 px wide.
 The stats are computed at 320 px to keep the whole pipeline inside the
 half-hour budget. The checks themselves use
-32.0 min of CPU time across workers for
+35.9 min of CPU time across workers for
 2520 injected and 350 real episodes.
 
 ## Limitations
 
-- **The held-out split is not untouched.** The checks were revised twice after looking at
+- **Set A's held-out split is not untouched.** The checks were revised after looking at
   held-out results (see "Changes after the first run"). Every fix was calibrated on tuning
-  data only, but the decision to make it came from held-out numbers. A clean test needs data
-  the checks have never been run on.
+  data only, but the decision to make it came from held-out numbers. Set C is the clean test
+  for that reason, and it was run once with the checks frozen.
+- **The threshold rule trusts the tuning half.** Thresholds are set so that at most
+  2% of tuning episodes are flagged, which assumes those episodes are
+  clean. On set C a few broken recordings in the tuning half switched off the idle check and
+  raised the camera drift threshold. Nothing screens the tuning half today.
 - **No hand labels yet.** The 100 episodes to label are drawn
   (`labels/aloha_static/sample.csv`) and the labeling tool works, but the label files are
   empty. Precision on real data, inverse-probability-weighted metrics and Cohen's kappa
@@ -486,15 +773,20 @@ half-hour budget. The checks themselves use
 - **Thresholds do not transfer.** Set A is one lab and one robot. On set B, thresholds fitted
   on half the scenes flag 26% of the other half against a
   budget of 2% per check. New sites need their own tuning episodes.
-- **Camera drift is off on set B**, and the timing check cannot measure camera sync on views
-  where little of the robot moves.
+- **Camera drift is off on set B.** On two of set A's cameras the timing check's sync tolerance
+  covers the whole search range, so it cannot catch a desync there (see "Why the sync test is
+  off on two cameras").
+- **The desync injection trims the episode.** It drops cached thumbnails and shortens the
+  episode, which makes the camera drift and idle checks fire on some desyncs for reasons a
+  real late camera would not cause. Only the timing column measures the lag.
 
 ## Reproduce
 
 ```bash
 python -m venv .venv
 .venv/bin/python -m pip install -e ".[dev,label]"   # .venv\Scripts\python on Windows
-python scripts/reproduce.py                          # tests, download, bench, run, sample, readme
+python scripts/reproduce.py                          # tests, download, bench, run, sample, clean, readme
+git checkout frozen-v1 && python scripts/reproduce.py clean   # the clean test exactly as it was run
 python -m robocheck label --dataset aloha_static     # labeling tool; labels/aloha_static/*.csv
 python -m robocheck.verify.droid sheets              # rebuild the blind DROID contact sheets
 ```
@@ -512,4 +804,6 @@ src/robocheck/verify/    blind verification of DROID failure candidates
 src/robocheck/report/    report folders, figures, README rendering
 scripts/reproduce.py     every step behind this README
 labels/                  hand labels (empty until labeled) and the DROID verification
+docs/first_run/          results of the first full run, before the checks were revised
+docs/frozen_v1/          results of the one clean-test run on set C, as written by that run
 ```
