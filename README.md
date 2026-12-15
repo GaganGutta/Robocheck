@@ -1,11 +1,35 @@
 # robocheck
 
-Automated quality checks for robot episode data in LeRobot format, and an evaluation of those
-checks: precision, recall and F1 against injected faults and against independent labels,
-with bootstrap intervals that resample whole episodes.
+## Findings
 
-Every number below is written by `robocheck readme` from the report folders that
-`python scripts/reproduce.py` produces. Nothing in this file is typed by hand except the prose.
+Automated quality checks for robot episode data in LeRobot format, evaluated against injected
+faults and against outside reports. What the evaluation found:
+
+- **The idle score agrees with an outside report of bad episodes, but the threshold hid
+  them.** On set C,
+  a public SO-100 dataset run once with the checks frozen, the idle score ranks the
+  7 episodes that a Hugging Face user had reported as false
+  starts or no-motion recordings as its 7 highest. Yet the idle
+  check flagged 0 of them:
+  5 sit in the tuning half, which the threshold rule assumes is
+  clean, so the threshold rose to the highest score the check can give. Other checks flagged
+  2, for other reasons.
+- **Small per-check budgets add up.** Each check may flag
+  2% of clean tuning episodes, yet together they reject
+  10% of set A, because the checks mostly flag different
+  episodes.
+- **Thresholds do not carry over between scenes.** Fitted on 50 DROID episodes,
+  each recorded in its own scene, the checks flag 26% of
+  the other 50 against the same budget.
+- **Mild faults mostly pass.** On set A the median injected fault is caught by its target
+  check 100% of the time at severe strength and
+  39% at mild. At mild strength
+  8 of 14 faults are caught less than
+  half the time, against 0 at severe.
+
+Every number in this file is written by `robocheck readme` from the report folders that
+`python scripts/reproduce.py` produces and from the label files. Nothing is typed by hand
+except the prose.
 
 ## What it checks
 
@@ -327,6 +351,9 @@ about the other half. What the flags are:
 
 ### Do the checks find failed attempts?
 
+> **Provisional.** The blind visual calls in this section are pending review by the author.
+> Until that review, the confirmed and disputed counts below may change.
+
 The community audit lists 19 episodes whose `next.reward` never
 reaches one (DROID sets it to one on the final step of a successful demo). That is a claim,
 not ground truth, so each one was checked:
@@ -341,7 +368,7 @@ not ground truth, so each one was checked:
    agree.
 
 Of the 19 candidates, **4
-are confirmed failures**, 4 look like successes
+are confirmed failures (provisional)**, 4 look like successes
 (disputed), and 11 are unclear from the frames.
 None of the controls was judged a failure (0 of
 19). The confirmed ones are the rows marked `failure confirmed`:
@@ -387,8 +414,9 @@ None of the controls was judged a failure (0 of
 | 95 | reward 1 (demo) | 1 | unclear | unclear | no task text; letter tiles pushed around the table |
 | 96 | reward 1 (demo) | 1 | success | success confirmed | marker ends up in the clear cup |
 
-Idle check against the verified outcomes (positives are confirmed failures, negatives are
-episodes whose reward reaches one, minus any the blind check disputed):
+Idle check against the verified outcomes (provisional, like the calls it rests on; positives
+are confirmed failures, negatives are episodes whose reward reaches one, minus any the blind
+check disputed):
 
 | Check | Episodes | Positives | Flagged | Precision | Recall | F1 | Source |
 |---|---|---|---|---|---|---|---|
@@ -498,26 +526,12 @@ What broke:
 
 - **The idle check never fires.** Recall is zero at every strength, and the tuned threshold
   (1.00) is the highest score the check can give, so nothing can
-  exceed it. The threshold rule assumes the tuning half is clean, and on set C it is not.
-  These are the highest idle scores among real episodes:
-
-| Episode | Split | Duration (s) | Score | Threshold | Flagged | Details |
-|---|---|---|---|---|---|---|
-| `svla_so100_stacking/000037` | tune | 0.47 | 1 | 1 | no | ratio_duration=0.033, ratio_motion=0.0, ratio_scene_change=0.213, worst=motion, reference=task |
-| `svla_so100_stacking/000020` | tune | 0.03 | 1 | 1 | no | ratio_duration=0.002, ratio_motion=0.0, ratio_scene_change=0.0, worst=motion, reference=task |
-| `svla_so100_sorting/000023` | tune | 1.70 | 1 | 1 | no | ratio_duration=0.075, ratio_motion=0.0, ratio_scene_change=0.145, worst=motion, reference=task |
-| `svla_so100_stacking/000038` | tune | 0.93 | 1 | 1 | no | ratio_duration=0.066, ratio_motion=0.0, ratio_scene_change=0.227, worst=motion, reference=task |
-| `svla_so100_stacking/000055` | heldout | 4.70 | 1 | 1 | no | ratio_duration=0.335, ratio_motion=0.0, ratio_scene_change=0.362, worst=motion, reference=task |
-| `svla_so100_sorting/000008` | tune | 11.30 | 1 | 1 | no | ratio_duration=0.499, ratio_motion=0.0, ratio_scene_change=0.097, worst=motion, reference=task |
-| `svla_so100_stacking/000039` | heldout | 14.47 | 1 | 1 | no | ratio_duration=1.03, ratio_motion=0.0, ratio_scene_change=3.672, worst=motion, reference=task |
-
-  Every episode in the table has zero joint motion, and several in the tuning half last under
-  a second. The idle check rates them as idle as an episode can be, but the rule reads them
-  as normal clean episodes and sets the threshold above them, which also lets the held-out
-  ones through.
+  exceed it. The threshold rule assumes the tuning half is clean, and on set C it is not: it
+  holds episodes that had already been reported as false starts or as having no motion (see
+  "Checked against outside reports" below).
 - **Camera shifts are missed.** The camera drift threshold is
   22.3, against 5.6 on
-  set A. The tuning episodes with the highest drift scores are the same motionless
+  set A. The tuning episodes with the highest drift scores are two of the reported no-motion
   recordings (`svla_so100_sorting/000023` and `svla_so100_sorting/000008`), so the threshold
   rose until only large changes stand out: a swapped camera, and some severe shifts of the
   `top` camera. Shifts of the wrist camera are never caught:
@@ -600,22 +614,50 @@ What broke:
 | idle | 0 | 0 | 0.000 |
 
 
-The checks would reject 6% of set C. What they found on
-real episodes:
+The checks would reject 6% of set C.
 
-- The motion mismatch check flagged `svla_so100_stacking/000055` (failure strips below): the
-  robot's joint readings stay at zero for the whole episode while a person's hand moves the
-  cubes. That is a real bad episode in a public dataset, caught by a check whose code and
-  settings were never changed for this robot.
-- The other episodes with zero joint motion in the idle table are likely real problems too.
-  Apart from that one, only `svla_so100_sorting/000023` was flagged, by camera drift, and it
-  sits in the tuning half. The idle check scored them all as maximally idle, and the threshold
-  rule then hid them.
+### Checked against outside reports
+
+About a month before this run, Hugging Face user
+[`maxmccutcheon59`](https://huggingface.co/maxmccutcheon59) reported
+7 episodes of these datasets on their discussion pages, as false
+starts in `svla_so100_stacking` and as episodes with no motion in `svla_so100_sorting`, found
+with their own checker, robolint. Credit for finding these episodes goes to them. robocheck
+never saw the reports: they were saved to
+[`labels/so100/community_reports.csv`](labels/so100/community_reports.csv) after the frozen
+run, and the comparison below is computed from that file and the run's scores.
+
+| Episode | Reported issue | Source | Split | idle score | Rank | Flagged by idle | Flagged by any check |
+|---|---|---|---|---|---|---|---|
+| `svla_so100_stacking/000020` | false start: a single frame | [discussion](https://huggingface.co/datasets/lerobot/svla_so100_stacking/discussions/2) | tune | 1.0000 | 1 | no | none |
+| `svla_so100_stacking/000037` | false start: commanded actions never change; under a second long | [discussion](https://huggingface.co/datasets/lerobot/svla_so100_stacking/discussions/2) | tune | 1.0000 | 1 | no | none |
+| `svla_so100_stacking/000038` | false start: commanded actions never change; under a second long | [discussion](https://huggingface.co/datasets/lerobot/svla_so100_stacking/discussions/2) | tune | 1.0000 | 1 | no | none |
+| `svla_so100_stacking/000055` | false start: commanded actions never change | [discussion](https://huggingface.co/datasets/lerobot/svla_so100_stacking/discussions/2) | heldout | 1.0000 | 1 | no | motion_mismatch |
+| `svla_so100_sorting/000023` | no motion: commanded actions stay the same; much shorter than the median | [discussion](https://huggingface.co/datasets/lerobot/svla_so100_sorting/discussions/3) | tune | 1.0000 | 1 | no | camera_drift |
+| `svla_so100_sorting/000008` | no motion: commanded actions stay the same | [discussion](https://huggingface.co/datasets/lerobot/svla_so100_sorting/discussions/3) | tune | 0.9998 | 6 | no | none |
+| `svla_so100_stacking/000039` | false start: commanded actions never change | [discussion](https://huggingface.co/datasets/lerobot/svla_so100_stacking/discussions/2) | heldout | 0.9995 | 7 | no | none |
+
+- **The idle score matches the reports 7 for
+  7.** The reported episodes are the
+  7 highest idle scores in set C, each at least
+  0.9995, and no other episode scores above
+  0.42.
+- **The idle threshold flagged 0 of them.**
+  5 of the 7 sit in the tuning half.
+  The threshold rule treats every tuning episode as clean, so it put the threshold at
+  1.00, the highest score the check can give, and nothing can
+  exceed that. The reported episodes in the held-out half were missed for the same reason.
+- **Other checks flagged 2 of them,** each for its own
+  reason, as the last column shows, and 5 were flagged by
+  nothing. In the held-out half, 1 of
+  2 was flagged. The motion mismatch strip for
+  `svla_so100_stacking/000055` below shows why that check fired: the joint readings stay at
+  zero while a person's hand moves the cubes.
 
 The lesson from the clean test is about calibration, not about any single check. The
 threshold rule assumes the tuning half is clean, and a public dataset is not. A few broken
-recordings in the tuning half were enough to switch off the idle check and blunt camera
-drift. The fix is to clean the tuning half before fitting (for example, drop episodes with no
+recordings in the tuning half, ones that the idle score itself ranks as the worst in the set,
+were enough to switch off the idle check and blunt camera drift. The fix is to clean the tuning half before fitting (for example, drop episodes with no
 joint motion or with almost no frames, which no check needs to learn from), or to fit
 thresholds with a rule that a few outliers cannot move. Neither was applied: the checks stay
 at `frozen-v1`, and these are the results of the one run.
@@ -769,7 +811,8 @@ half-hour budget. The checks themselves use
   independent. Episodes recorded in the same session by the same operator are not.
 - **DROID ground truth is thin.** Only 4 episodes are
   confirmed failures, so the idle check's precision and recall on set B have intervals that
-  cover almost everything. The visual calls come from a single blind judge.
+  cover almost everything. The blind visual calls are provisional, pending review by the
+  author.
 - **Thresholds do not transfer.** Set A is one lab and one robot. On set B, thresholds fitted
   on half the scenes flag 26% of the other half against a
   budget of 2% per check. New sites need their own tuning episodes.
