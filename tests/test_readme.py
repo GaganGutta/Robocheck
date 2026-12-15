@@ -87,3 +87,11 @@ def test_renderer_reads_fitted_state(tmp_path):
     (rep / "fitted_state.json").write_text(json.dumps(state))
     r = Renderer(Config({}, tmp_path), {"A": rep}, tmp_path / "docs")
     assert r.render("{{fitted:A:timing.sync_tolerance_s.cam_low|.1f}}") == "2.0"
+
+
+def test_renderer_subtracts_two_result_values(tmp_path):
+    rep = tmp_path / "reports" / "x"
+    rep.mkdir(parents=True)
+    (rep / "results.json").write_text(json.dumps({"timings": {"total_s": 300, "cache_s": 120}}))
+    r = Renderer(Config({}, tmp_path), {"A": rep}, tmp_path / "docs")
+    assert r.render("{{A:timings.total_s - timings.cache_s|min}}") == "3.0 min"

@@ -8,6 +8,7 @@ Placeholders:
   {{A:path.to.value|fmt}}   value from the results.json of the report aliased A
   {{cfg:path.to.value|fmt}} value from checks.yaml
   {{bench:A:path|fmt}}      value from reports/bench/<dataset of A>.json
+  {{A:path - path|fmt}}     one value from A's results.json minus another
   {{cache:A:path|fmt}}      value from the decode cache manifest of A's dataset
   {{fitted:A:path|fmt}}     value from A's fitted_state.json (baselines fitted on tuning data)
   {{table:A:name}}          a generated table (see TABLES)
@@ -174,7 +175,11 @@ class Renderer:
         if kind == "fitted":
             return _fmt(_get(self.fitted(parts[1]), parts[2]), fmt)
         if kind in self.results:
-            return _fmt(_get(self.results[kind], parts[1]), fmt)
+            a, _, b = parts[1].partition(" - ")
+            value = _get(self.results[kind], a.strip())
+            if b:  # "A:x - y": one result value minus another, e.g. run time without decoding
+                value = float(value) - float(_get(self.results[kind], b.strip()))
+            return _fmt(value, fmt)
         raise KeyError(f"unknown placeholder {{{{{token}}}}}")
 
     def render(self, template: str) -> str:
