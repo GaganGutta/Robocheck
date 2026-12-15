@@ -227,7 +227,7 @@ class Renderer:
 
 
 # Names that contain digits but are not numbers.
-NAMED_TERMS = re.compile(r"\b(F1|ResNet-18)\b")
+NAMED_TERMS = re.compile(r"\b(F1|ResNet-18|SO-100)\b")
 
 
 def prose_digits(template: str) -> list[str]:
