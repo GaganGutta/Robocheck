@@ -258,7 +258,7 @@ def camera_desync(ep: Episode, p: dict[str, Any], rng: np.random.Generator) -> d
     n = ep.length
     k = int(round(float(p["offset_s"]) * ep.fps))
     if not 0 < k < n - 2:
-        return {"camera": cam, "offset_frames": 0}
+        return {"skipped": "episode not longer than the offset"}
     t0, f0 = ep.timestamps[0], ep.frame_index[0]
     _drop_rows(ep, 0, k)
     ep.timestamps = ep.timestamps - (ep.timestamps[0] - t0)
