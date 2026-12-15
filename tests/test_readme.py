@@ -144,3 +144,40 @@ def test_renderer_tables_recall_by_slice(tmp_path):
     r = Renderer(Config({}, tmp_path), {"A": rep}, tmp_path / "docs")
     out = r.render("{{slices:A:blur:fault_camera}}")
     assert "| wrist | 0.00 [0.00, 0.00], n=10 |" in out
+
+
+def test_community_match_counts_rank_and_flags():
+    from robocheck.report.readme import community_match
+
+    rows = []
+    for i, score in enumerate([0.9, 0.8, 0.1, 0.05]):
+        uid = f"e{i}"
+        rows.append(
+            {
+                "uid": uid,
+                "kind": "real",
+                "check": "idle",
+                "score": score,
+                "flag": False,
+                "threshold": 1.0,
+                "split": "tune" if i % 2 else "heldout",
+            }
+        )
+    rows.append(
+        {
+            "uid": "e1",
+            "kind": "real",
+            "check": "camera_drift",
+            "score": 9.0,
+            "flag": True,
+            "threshold": 5.0,
+            "split": "tune",
+        }
+    )
+    reports = pd.DataFrame(
+        {"uid": ["e0", "e1"], "reported_issue": ["x", "y"], "source_url": ["u", "u"]}
+    )
+    table, s = community_match(pd.DataFrame(rows), reports, "idle")
+    assert s["n_top"] == 2 and s["n_flagged_check"] == 0 and s["n_flagged_any"] == 1
+    assert s["max_other_score"] == 0.1 and s["n_tune"] == 1 and s["n_heldout"] == 1
+    assert list(table["flagged_by"]) == ["", "camera_drift"]

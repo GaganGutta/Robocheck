@@ -13,6 +13,11 @@ Placeholders:
   {{fitted:A:path|fmt}}     value from A's fitted_state.json (baselines fitted on tuning data)
   {{top:A:check:n}}         the n real episodes with the highest score for one check
   {{slices:A:check:kind}}   recall of one check by slice (from slices.csv), one row per slice
+  {{community:A:check:key}} how one check scores the episodes in
+                            labels/<dataset of A>/community_reports.csv (see community_match)
+  {{communitytable:A:check}} one row per reported episode
+  {{faultrecall:A:strength:stat}} target-check recall over all injected faults at one
+                            strength: n, median, min, max, n_below_half, n_at_least_90
   {{table:A:name}}          a generated table (see TABLES)
   {{figure:A:file}}         copy reports/<A>/figures/<file> to docs/figures/<A>/ and link it
   {{strips:A}}              every failure strip of A, with captions
@@ -31,6 +36,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from robocheck.config import Config
@@ -77,6 +83,7 @@ class Renderer:
     def __init__(self, cfg: Config, reports: dict[str, Path], docs: Path) -> None:
         self.cfg = cfg
         self.reports = reports
+        self._community_cache: dict[tuple[str, str], Any] = {}
         self.docs = docs
         self.results = {
             alias: json.loads((d / "results.json").read_text(encoding="utf-8"))
@@ -87,6 +94,50 @@ class Renderer:
         name = self.results[alias]["dataset"]
         path = self.cfg.reports_root / "bench" / f"{name}.json"
         return json.loads(path.read_text(encoding="utf-8"))
+
+    def _community(self, alias: str, check: str) -> tuple[pd.DataFrame, dict[str, Any]]:
+        key = (alias, check)
+        if key not in self._community_cache:
+            name = self.results[alias]["dataset"]
+            reports = pd.read_csv(self.cfg.root / "labels" / name / "community_reports.csv")
+            df = pd.read_csv(self.reports[alias] / "results_long.csv.gz")
+            self._community_cache[key] = community_match(df, reports, check)
+        return self._community_cache[key]
+
+    def community(self, alias: str, check: str, key: str) -> Any:
+        return self._community(alias, check)[1][key]
+
+    def community_table(self, alias: str, check: str) -> str:
+        rows = [
+            f"| Episode | Reported issue | Source | Split | {check} score | Rank | "
+            f"Flagged by {check} | Flagged by any check |",
+            "|---|---|---|---|---|---|---|---|",
+        ]
+        for _, e in self._community(alias, check)[0].iterrows():
+            rows.append(
+                f"| `{e['uid']}` | {e['reported_issue']} | [discussion]({e['source_url']}) | "
+                f"{e['split']} | {e['score']:.4f} | {int(e['rank'])} | "
+                f"{'yes' if e['flag'] else 'no'} | {e['flagged_by'] or 'none'} |"
+            )
+        return "\n".join(rows)
+
+    def fault_recall(self, alias: str, strength: str, stat: str) -> float:
+        vals = []
+        for d in self.results[alias].get("synthetic", {}).values():
+            for by in d.get("by_fault", {}).values():
+                v = by.get(strength, {}).get("recall", {}).get("value")
+                if v is not None and v == v:
+                    vals.append(float(v))
+        a = np.asarray(vals)
+        stats = {
+            "n": len(a),
+            "median": float(np.median(a)),
+            "min": float(a.min()),
+            "max": float(a.max()),
+            "n_below_half": int((a < 0.5).sum()),
+            "n_at_least_90": int((a >= 0.9).sum()),
+        }
+        return stats[stat]
 
     def slices(self, alias: str, check: str, kind: str) -> str:
         from robocheck.faults.inject import STRENGTHS
@@ -208,6 +259,12 @@ class Renderer:
             return _fmt(_get(self.bench(parts[1]), parts[2]), fmt)
         if kind == "cache":
             return _fmt(_get(self.cache(parts[1]), parts[2]), fmt)
+        if kind == "community":
+            return _fmt(self.community(parts[1], parts[2], parts[3]), fmt)
+        if kind == "communitytable":
+            return self.community_table(parts[1], parts[2])
+        if kind == "faultrecall":
+            return _fmt(self.fault_recall(parts[1], parts[2], parts[3]), fmt)
         if kind == "slices":
             return self.slices(parts[1], parts[2], parts[3])
         if kind == "top":
@@ -224,6 +281,52 @@ class Renderer:
 
     def render(self, template: str) -> str:
         return TOKEN.sub(lambda m: self.resolve(m.group(1).strip()), template)
+
+
+def community_match(
+    results: pd.DataFrame, reports: pd.DataFrame, check: str
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """How one check's scores line up with episodes that others reported as bad.
+
+    `results` is a report's results_long table, `reports` a community_reports.csv. Returns one
+    row per reported episode (score, rank among all real episodes, flags) and a summary:
+    n_top counts reported episodes among the n_reported highest scores, so n_top equal to
+    n_reported means the score ranks exactly the reported episodes first.
+    """
+    real = results[results["kind"] == "real"]
+    c = real[real["check"] == check].set_index("uid")
+    ranks = c["score"].rank(ascending=False, method="min")
+    flagged_by = (
+        real[real["flag"].astype(bool)]
+        .groupby("uid")["check"]
+        .apply(lambda x: ", ".join(sorted(x)))
+    )
+    rows = reports[reports["uid"].isin(c.index)].copy()
+    rows["split"] = rows["uid"].map(c["split"])
+    rows["score"] = rows["uid"].map(c["score"])
+    rows["rank"] = rows["uid"].map(ranks)
+    rows["flag"] = rows["uid"].map(c["flag"]).astype(bool)
+    rows["flagged_by"] = rows["uid"].map(flagged_by).fillna("")
+    rows = rows.sort_values("rank")
+    k = len(rows)
+    others = c.drop(index=rows["uid"])
+    any_flag = rows["flagged_by"] != ""
+    held = rows["split"] == "heldout"
+    summary = {
+        "n_reported": int(len(reports)),
+        "n_found": k,
+        "n_top": int((rows["rank"] <= k).sum()),
+        "min_reported_score": float(rows["score"].min()),
+        "max_other_score": float(others["score"].max()),
+        "threshold": float(c["threshold"].iloc[0]),
+        "n_flagged_check": int(rows["flag"].sum()),
+        "n_flagged_any": int(any_flag.sum()),
+        "n_not_flagged": int((~any_flag).sum()),
+        "n_tune": int((~held).sum()),
+        "n_heldout": int(held.sum()),
+        "n_flagged_any_heldout": int((any_flag & held).sum()),
+    }
+    return rows.reset_index(drop=True), summary
 
 
 # Names that contain digits but are not numbers.
